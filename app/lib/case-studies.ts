@@ -39,7 +39,7 @@ const studies: CaseStudy[] = [
             'MongoDB',
         ],
         repo: 'https://github.com/jonas-fink/cms-spfh',
-        featured: true,
+        featured: false,
         sections: [
             {
                 heading: 'Situation',
@@ -574,6 +574,104 @@ const studies: CaseStudy[] = [
             '/projects/zugute/selection.webp',
             '/projects/zugute/housing.webp',
             '/projects/zugute/report.webp',
+        ],
+    },
+    {
+        slug: 'pixelboard',
+        title: 'Pixelboard – Live Scoreboard for Gaming Events',
+        started: '2026-08-22',
+        role: 'Full-Stack Developer',
+        summary:
+            'A live scoreboard for gaming tournaments and workshops, built for Future ' +
+            'Space Kassel. Results are entered on a tablet and appear on the big screen ' +
+            'without a refresh. Lap times, goals and points are combined into one fair ' +
+            'overall ranking, and the award ceremony can be revealed step by step.',
+        tech: [
+            'React',
+            'TypeScript',
+            'Tailwind v4',
+            'Node.js',
+            'Express.js',
+            'MongoDB',
+            'Socket.IO',
+            'Docker',
+        ],
+        live: 'https://pixelboard.dev',
+        repo: 'https://github.com/jonas-fink/leaderboard',
+        featured: false,
+        sections: [
+            {
+                heading: 'Situation',
+                body:
+                    'Future Space Kassel is a social club that runs gaming-related educational ' +
+                    'events, mostly for children and teenagers: tournaments, workshops and event ' +
+                    'nights. Several disciplines run in parallel, for example a racing game ' +
+                    'against the clock, a sports game played head-to-head and an arcade game for ' +
+                    'points. There was no shared, visible ranking. The audience cannot see ' +
+                    'results kept on paper or in a spreadsheet, and lap times, goals and points ' +
+                    'cannot simply be added up to find an overall winner.',
+            },
+            {
+                heading: 'Task',
+                body:
+                    'Build a scoreboard that works on a cinema screen in front of a large group ' +
+                    'of children and can be reused for later workshops. Input and display had to ' +
+                    'be separate devices with no manual refresh in between. The overall ranking ' +
+                    'had to be fair across completely different metrics, including ties. The ' +
+                    'board had to be readable from a distance, usable by staff who are running an ' +
+                    'event at the same time, and flexible enough for solo and team tournaments, ' +
+                    'any game and several organisers with their own accounts.',
+            },
+            {
+                heading: 'Action',
+                body:
+                    'The board, the award ceremony and the control panel are three views of one ' +
+                    'React app, backed by Express 5, MongoDB and Socket.IO. REST writes, the ' +
+                    'socket only distributes: after every score the server recalculates the ' +
+                    'complete board state and sends all of it rather than a delta, so a screen ' +
+                    'that was briefly offline is correct again with the next event. Polling every ' +
+                    '30 seconds acts as a safety net. Only the placement counts towards the ' +
+                    'overall ranking, never the raw value, which makes milliseconds and goals ' +
+                    'comparable without conversion. Tied entrants share the average of the points ' +
+                    'for the places they occupy, so the total number of points stays constant, ' +
+                    'and ties in the overall ranking are resolved the Olympic way, by number of ' +
+                    'first places, then second places. Head-to-head games use a league table with ' +
+                    'goal difference. Ranking, points, standings and announcements are pure ' +
+                    'functions on plain objects, written test-first and free of database access. ' +
+                    'Zod schemas in a shared folder form a single contract for client and server. ' +
+                    'The layout scales from one canvas unit, because the screen’s resolution was ' +
+                    'not known in advance. Accounts use scrypt hashes, httpOnly session cookies, ' +
+                    'e-mail verification and quotas; requests for another organiser’s data return ' +
+                    'a 404. Everything ships as one Docker container on my own server, reachable ' +
+                    'through a Cloudflare Tunnel.',
+            },
+            {
+                heading: 'Result',
+                body:
+                    'The board ran live on the big screen at an event night in a cinema. The ' +
+                    'children followed their placements and overtakes in real time while results ' +
+                    'were entered on a tablet at the side, and the screen did not have to be ' +
+                    'touched all evening. A one-off event tool became a reusable product: ' +
+                    'organisers create their own tournaments, games and teams, and Future Space ' +
+                    'plans to use it mainly in workshops and its own events. More than 100 ' +
+                    'automated tests cover the scoring logic, authentication and e-mails.',
+            },
+            {
+                heading: 'Key Takeaways',
+                body:
+                    'Sending the full state instead of deltas was the simplest decision with the ' +
+                    'biggest effect: the payload is only a few kilobytes, and client and server ' +
+                    'cannot drift apart. Ranking by placement settled the fairness question ' +
+                    'before any code was written, and writing the scoring rules test-first paid ' +
+                    'off with ties, where intuition is often wrong. Separating input and display ' +
+                    'also shaped the design: a screen without a single control cannot be operated ' +
+                    'incorrectly in the middle of an event.',
+            },
+        ],
+        images: [
+            '/projects/pixelboard/board.webp',
+            '/projects/pixelboard/award-ceremony.webp',
+            '/projects/pixelboard/control-panel.webp',
         ],
     },
 ];

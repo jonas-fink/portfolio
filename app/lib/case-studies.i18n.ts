@@ -765,4 +765,167 @@ export const caseStudyTranslations: Record<
             ],
         },
     },
+    pixelboard: {
+        de: {
+            title: 'Pixelboard – Live-Scoreboard für Gaming-Events',
+            summary:
+                'Ein Live-Scoreboard für Gaming-Turniere und Workshops, gebaut für den Future ' +
+                'Space Kassel. Ergebnisse werden auf einem Tablet eingetragen und erscheinen ohne ' +
+                'Refresh auf der Leinwand. Rundenzeiten, Tore und Punkte fließen in eine faire ' +
+                'Gesamtwertung, und die Siegerehrung lässt sich Schritt für Schritt enthüllen.',
+            sections: [
+                {
+                    heading: 'Situation',
+                    body:
+                        'Der Future Space Kassel ist ein Social Club, der Gaming-bezogene ' +
+                        'Bildungsveranstaltungen anbietet, vor allem für Kinder und Jugendliche: ' +
+                        'Turniere, Workshops und Eventabende. Dabei laufen mehrere Disziplinen parallel, ' +
+                        'etwa ein Rennspiel auf Zeit, ein Sportspiel im Direktduell und ein Arcade-Spiel ' +
+                        'auf Punkte. Eine gemeinsame, sichtbare Wertung gab es nicht. Ergebnisse auf ' +
+                        'Papier oder in einer Tabelle sieht das Publikum nicht, und Rundenzeiten, Tore ' +
+                        'und Punkte lassen sich nicht einfach zu einem Gesamtsieg zusammenrechnen.',
+                },
+                {
+                    heading: 'Aufgabe',
+                    body:
+                        'Ein Scoreboard bauen, das im Kino auf der großen Leinwand vor vielen Kindern ' +
+                        'funktioniert und sich danach für Workshops weiterverwenden lässt. Eingabe und ' +
+                        'Anzeige mussten getrennte Geräte sein, ohne manuellen Refresh dazwischen. Die ' +
+                        'Gesamtwertung musste über völlig unterschiedliche Messgrößen hinweg fair sein, ' +
+                        'auch bei Gleichstand. Das Board sollte auf große Entfernung lesbar sein, ' +
+                        'bedienbar für Betreuer:innen, die nebenbei ein Event leiten, und flexibel genug ' +
+                        'für Einzel- und Teamturniere, beliebige Spiele und mehrere Veranstalter mit ' +
+                        'eigenem Konto.',
+                },
+                {
+                    heading: 'Umsetzung',
+                    body:
+                        'Board, Siegerehrung und Control-Panel sind drei Ansichten einer React-App, ' +
+                        'dahinter stehen Express 5, MongoDB und Socket.IO. REST schreibt, der Socket ' +
+                        'verteilt nur: Nach jedem Ergebnis berechnet der Server den kompletten ' +
+                        'Board-Zustand neu und schickt ihn ganz statt als Delta, sodass eine kurz ' +
+                        'getrennte Leinwand mit dem nächsten Ereignis wieder stimmt. Ein Polling alle 30 ' +
+                        'Sekunden dient als Sicherheitsnetz. In die Gesamtwertung zählt nur die ' +
+                        'Platzierung, nie der Rohwert; so sind Millisekunden und Tore ohne Umrechnung ' +
+                        'vergleichbar. Bei geteiltem Rang werden die Punkte der belegten Plätze ' +
+                        'gemittelt, die Punktsumme bleibt dadurch konstant, und Gleichstände in der ' +
+                        'Gesamtwertung löst die olympische Zählweise auf: mehr erste Plätze, dann mehr ' +
+                        'zweite. Direktduelle laufen über eine Tabelle mit Tordifferenz. Rangliste, ' +
+                        'Punkte, Gesamtwertung und Ansagen sind reine Funktionen auf einfachen Objekten, ' +
+                        'testgetrieben entstanden und ohne Datenbankzugriff. Zod-Schemata in einem ' +
+                        'geteilten Ordner bilden einen gemeinsamen Vertrag für Client und Server. Alle ' +
+                        'Maße hängen an einer Canvas-Einheit, weil die Auflösung der Leinwand vorher ' +
+                        'nicht bekannt war. Die Konten nutzen scrypt-Hashes, httpOnly-Sitzungscookies, ' +
+                        'E-Mail-Bestätigung und Quoten; Zugriffe auf Daten anderer Veranstalter enden mit ' +
+                        '404. Ausgeliefert wird alles als ein Docker-Container auf meinem eigenen Server, ' +
+                        'erreichbar über einen Cloudflare Tunnel.',
+                },
+                {
+                    heading: 'Ergebnis',
+                    body:
+                        'Das Board lief bei einem Eventabend im Kino live auf der großen Leinwand. Die ' +
+                        'Kinder verfolgten ihre Platzierungen und Überholmanöver in Echtzeit, während die ' +
+                        'Ergebnisse am Rand auf dem Tablet eingetragen wurden; die Leinwand musste den ' +
+                        'ganzen Abend nicht angefasst werden. Aus dem Werkzeug für ein einzelnes Event ' +
+                        'ist ein wiederverwendbares Produkt geworden: Veranstalter legen eigene Turniere, ' +
+                        'Spiele und Teams an, und der Future Space will es vor allem in Workshops und ' +
+                        'eigenen Events einsetzen. Mehr als 100 automatisierte Tests decken ' +
+                        'Wertungslogik, Anmeldung und E-Mails ab.',
+                },
+                {
+                    heading: 'Fazit & Lessons Learned',
+                    body:
+                        'Den ganzen Zustand statt einzelner Deltas zu schicken war die einfachste ' +
+                        'Entscheidung mit der größten Wirkung: Die Nutzlast liegt bei wenigen Kilobyte, ' +
+                        'und Client und Server können nicht auseinanderlaufen. Die Wertung nach ' +
+                        'Platzierung klärte die Frage der Fairness, bevor Code entstand, und die Regeln ' +
+                        'testgetrieben zu schreiben zahlte sich vor allem bei Gleichständen aus, wo die ' +
+                        'Intuition oft falsch liegt. Auch die Trennung von Eingabe und Anzeige prägte das ' +
+                        'Design: Eine Leinwand ohne ein einziges Bedienelement kann mitten im Event ' +
+                        'niemand falsch bedienen.',
+                },
+            ],
+        },
+        es: {
+            title: 'Pixelboard – Marcador en vivo para eventos gaming',
+            summary:
+                'Un marcador en vivo para torneos y talleres de videojuegos, creado para Future ' +
+                'Space Kassel. Los resultados se introducen en una tableta y aparecen en la ' +
+                'pantalla grande sin recargar. Tiempos por vuelta, goles y puntos se combinan en ' +
+                'una clasificación general justa, y la entrega de premios se puede revelar paso a ' +
+                'paso.',
+            sections: [
+                {
+                    heading: 'Situación',
+                    body:
+                        'Future Space Kassel es un club social que organiza actividades educativas en ' +
+                        'torno a los videojuegos, sobre todo para niños y jóvenes: torneos, talleres y ' +
+                        'noches de evento. Varias disciplinas se juegan en paralelo, por ejemplo un juego ' +
+                        'de carreras contrarreloj, uno deportivo en duelos directos y un arcade por ' +
+                        'puntos. No había una clasificación común y visible. El público no ve los ' +
+                        'resultados anotados en papel o en una hoja de cálculo, y los tiempos, goles y ' +
+                        'puntos no se pueden sumar sin más para obtener un ganador general.',
+                },
+                {
+                    heading: 'Tarea',
+                    body:
+                        'Construir un marcador que funcione en la pantalla de un cine ante muchos niños y ' +
+                        'que después se pueda reutilizar en talleres. La entrada de datos y la ' +
+                        'visualización debían ser dispositivos separados, sin recarga manual entre ellos. ' +
+                        'La clasificación general tenía que ser justa entre métricas completamente ' +
+                        'distintas, también en caso de empate. El marcador debía leerse a distancia, ' +
+                        'poder manejarlo el personal mientras dirige un evento y ser lo bastante flexible ' +
+                        'para torneos individuales y por equipos, cualquier juego y varios organizadores ' +
+                        'con cuenta propia.',
+                },
+                {
+                    heading: 'Acción',
+                    body:
+                        'El marcador, la entrega de premios y el panel de control son tres vistas de una ' +
+                        'misma app React, respaldada por Express 5, MongoDB y Socket.IO. REST escribe y ' +
+                        'el socket solo distribuye: tras cada resultado, el servidor recalcula el estado ' +
+                        'completo del marcador y lo envía entero en lugar de un delta, de modo que una ' +
+                        'pantalla que perdió la conexión un momento vuelve a ser correcta con el ' +
+                        'siguiente evento. Un sondeo cada 30 segundos sirve de red de seguridad. En la ' +
+                        'clasificación general solo cuenta el puesto, nunca el valor bruto, lo que hace ' +
+                        'comparables milisegundos y goles sin conversión. En los empates se promedian los ' +
+                        'puntos de los puestos ocupados, así que el total de puntos se mantiene ' +
+                        'constante, y los empates en la general se resuelven con el criterio olímpico: ' +
+                        'más primeros puestos, después más segundos. Los duelos directos usan una tabla ' +
+                        'con diferencia de goles. La clasificación, los puntos, el cómputo general y los ' +
+                        'anuncios son funciones puras sobre objetos simples, escritas empezando por las ' +
+                        'pruebas y sin acceso a la base de datos. Los esquemas Zod de una carpeta ' +
+                        'compartida forman un único contrato para cliente y servidor. Todas las medidas ' +
+                        'dependen de una unidad de lienzo, porque la resolución de la pantalla no se ' +
+                        'conocía de antemano. Las cuentas usan hashes scrypt, cookies de sesión httpOnly, ' +
+                        'verificación por correo y cuotas; el acceso a datos de otro organizador devuelve ' +
+                        'un 404. Todo se entrega como un único contenedor Docker en mi propio servidor, ' +
+                        'accesible mediante un Cloudflare Tunnel.',
+                },
+                {
+                    heading: 'Resultado',
+                    body:
+                        'El marcador funcionó en directo en la pantalla grande durante una noche de ' +
+                        'evento en un cine. Los niños siguieron sus puestos y adelantamientos en tiempo ' +
+                        'real mientras los resultados se introducían en una tableta a un lado, y no hubo ' +
+                        'que tocar la pantalla en toda la noche. Una herramienta para un solo evento se ' +
+                        'convirtió en un producto reutilizable: los organizadores crean sus propios ' +
+                        'torneos, juegos y equipos, y Future Space prevé usarlo sobre todo en talleres y ' +
+                        'eventos propios. Más de 100 pruebas automatizadas cubren la lógica de ' +
+                        'puntuación, la autenticación y los correos.',
+                },
+                {
+                    heading: 'Conclusiones clave',
+                    body:
+                        'Enviar el estado completo en lugar de deltas fue la decisión más sencilla y la ' +
+                        'de mayor efecto: son solo unos pocos kilobytes, y cliente y servidor no pueden ' +
+                        'divergir. Clasificar por puestos resolvió la cuestión de la equidad antes de ' +
+                        'escribir código, y empezar las reglas de puntuación por las pruebas compensó ' +
+                        'sobre todo en los empates, donde la intuición suele fallar. Separar entrada y ' +
+                        'visualización también marcó el diseño: una pantalla sin un solo control no se ' +
+                        'puede manejar mal en mitad de un evento.',
+                },
+            ],
+        },
+    },
 };
