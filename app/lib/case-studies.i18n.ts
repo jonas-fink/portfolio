@@ -6,6 +6,7 @@ import type { Locale } from '../i18n/config';
 export type CaseStudyTranslation = {
     title?: string;
     summary?: string;
+    teaserLine?: string;
     sections?: { heading: string; body: string }[];
 };
 
@@ -381,6 +382,8 @@ export const caseStudyTranslations: Record<
     },
     redukt: {
         de: {
+            teaserLine:
+                'Aus Koch-Reels werden Rezepte, die du wirklich nachkochen kannst.',
             title: 'Redukt – Rezepte aus Reels und Websites',
             summary:
                 'Füge den Link zu einem Koch-Reel oder einer Rezept-Website ein und erhalte ein ' +
@@ -471,6 +474,8 @@ export const caseStudyTranslations: Record<
             ],
         },
         es: {
+            teaserLine:
+                'Convierte reels de cocina en recetas que de verdad puedes cocinar.',
             title: 'Redukt – Recetas a partir de reels y webs',
             summary:
                 'Pega el enlace de un reel de cocina o de una web de recetas y recibe una receta ' +
@@ -564,6 +569,8 @@ export const caseStudyTranslations: Record<
     },
     docket: {
         de: {
+            teaserLine:
+                'Gemeinsame Projektboards für kleine Teams und ihre KI-Agenten.',
             title: 'Docket – Gemeinsame Projektboards',
             summary:
                 'Ein gemeinsames Projektboard für ein kleines Team: Aufgaben, Archiv, Dateien und Einladungen an einem Ort, den Menschen und Agenten (Cursor, Claude, ChatGPT) gleichermaßen lesen und schreiben. Die Mitgliedschaft bleibt die Grenze — ein Agent handelt als der angemeldete Nutzer und sieht nur dessen Projekte.',
@@ -590,9 +597,15 @@ export const caseStudyTranslations: Record<
                 },
             ],
         },
+        es: {
+            teaserLine:
+                'Tableros de proyecto compartidos para equipos pequeños y sus agentes de IA.',
+        },
     },
     zugute: {
         de: {
+            teaserLine:
+                'Prüfen, für welche Sozialleistungen sich ein Antrag lohnt.',
             title: 'Zugute – Sozialleistungen prüfen',
             summary:
                 'Neun Sozialleistungen, ein kurzer Fragebogen: Zugute schätzt ein, ob sich ein ' +
@@ -677,6 +690,8 @@ export const caseStudyTranslations: Record<
             ],
         },
         es: {
+            teaserLine:
+                'Comprueba qué ayudas sociales alemanas merece la pena solicitar.',
             title: 'Zugute – Comprobador de ayudas sociales',
             summary:
                 'Nueve ayudas sociales alemanas y un breve cuestionario: Zugute estima si merece ' +

@@ -33,6 +33,9 @@ Projects are content, not code — add or edit entries in `app/lib/case-studies.
 They are listed newest first by `started`. Images are either Cloudinary public IDs or
 files in `public/projects/<slug>/`, referenced with a leading slash.
 
+Featured projects appear on the start page. Give them a `teaser` (name, icon, one line, key tech);
+icons live in `public/projects/icons/`, translated lines are `teaserLine` in the i18n file.
+
 ## Development
 
 ```bash
