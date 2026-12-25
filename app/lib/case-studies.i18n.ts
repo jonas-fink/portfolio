@@ -828,9 +828,9 @@ export const caseStudyTranslations: Record<
                         'Ergebnisse am Rand auf dem Tablet eingetragen wurden; die Leinwand musste den ' +
                         'ganzen Abend nicht angefasst werden. Aus dem Werkzeug für ein einzelnes Event ' +
                         'ist ein wiederverwendbares Produkt geworden: Veranstalter legen eigene Turniere, ' +
-                        'Spiele und Teams an, und der Future Space will es vor allem in Workshops und ' +
-                        'eigenen Events einsetzen. Mehr als 100 automatisierte Tests decken ' +
-                        'Wertungslogik, Anmeldung und E-Mails ab.',
+                        'Spiele und Teams an, und der Future Space hat es sowohl bei Events auf der ' +
+                        'Kinoleinwand als auch in seinen Workshops eingesetzt. Mehr als 100 ' +
+                        'automatisierte Tests decken Wertungslogik, Anmeldung und E-Mails ab.',
                 },
                 {
                     heading: 'Fazit & Lessons Learned',
@@ -910,9 +910,9 @@ export const caseStudyTranslations: Record<
                         'real mientras los resultados se introducían en una tableta a un lado, y no hubo ' +
                         'que tocar la pantalla en toda la noche. Una herramienta para un solo evento se ' +
                         'convirtió en un producto reutilizable: los organizadores crean sus propios ' +
-                        'torneos, juegos y equipos, y Future Space prevé usarlo sobre todo en talleres y ' +
-                        'eventos propios. Más de 100 pruebas automatizadas cubren la lógica de ' +
-                        'puntuación, la autenticación y los correos.',
+                        'torneos, juegos y equipos, y Future Space lo ha usado tanto en eventos en la ' +
+                        'pantalla del cine como en sus talleres. Más de 100 pruebas automatizadas cubren ' +
+                        'la lógica de puntuación, la autenticación y los correos.',
                 },
                 {
                     heading: 'Conclusiones clave',

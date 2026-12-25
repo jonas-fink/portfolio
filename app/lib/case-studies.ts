@@ -653,8 +653,9 @@ const studies: CaseStudy[] = [
                     'were entered on a tablet at the side, and the screen did not have to be ' +
                     'touched all evening. A one-off event tool became a reusable product: ' +
                     'organisers create their own tournaments, games and teams, and Future Space ' +
-                    'plans to use it mainly in workshops and its own events. More than 100 ' +
-                    'automated tests cover the scoring logic, authentication and e-mails.',
+                    'has used it both for events on the cinema screen and in its workshops. More ' +
+                    'than 100 automated tests cover the scoring logic, authentication and ' +
+                    'e-mails.',
             },
             {
                 heading: 'Key Takeaways',
