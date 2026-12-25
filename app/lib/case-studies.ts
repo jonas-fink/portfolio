@@ -13,6 +13,8 @@ export type CaseStudy = {
     live?: string;
     repo?: string;
     featured?: boolean;
+    // compact row on the start page; without it the row shows title, summary and tech
+    teaser?: { name: string; icon: string; line: string; tech: string[] };
     sections: { heading: string; body: string }[];
     images?: string[];
     videos?: string[];
@@ -250,6 +252,12 @@ const studies: CaseStudy[] = [
         live: 'https://redukt.tail2593e2.ts.net',
         repo: 'https://github.com/jonas-fink/redukt',
         featured: true,
+        teaser: {
+            name: 'Redukt',
+            icon: '/projects/icons/redukt.svg',
+            line: 'Turn cooking reels into recipes you can actually cook.',
+            tech: ['Gemini', 'Express.js', 'MongoDB'],
+        },
         sections: [
             {
                 heading: 'Situation',
@@ -360,6 +368,12 @@ const studies: CaseStudy[] = [
         live: 'https://docket.tail2593e2.ts.net',
         repo: 'https://github.com/jonas-fink/docket',
         featured: true,
+        teaser: {
+            name: 'Docket',
+            icon: '/projects/icons/docket.svg',
+            line: 'Shared project boards for small teams and their AI agents.',
+            tech: ['Next.js', 'Postgres', 'MCP'],
+        },
         sections: [
             {
                 heading: 'Situation',
@@ -493,6 +507,12 @@ const studies: CaseStudy[] = [
         ],
         repo: 'https://github.com/jonas-fink/zugute',
         featured: true,
+        teaser: {
+            name: 'Zugute',
+            icon: '/projects/icons/zugute.svg',
+            line: 'Check which German social benefits are worth applying for.',
+            tech: ['Express.js', 'MongoDB', 'Zod'],
+        },
         sections: [
             {
                 heading: 'Situation',
@@ -694,6 +714,10 @@ const localize = (c: CaseStudy, lang: Locale): CaseStudy => {
         ...c,
         title: t.title ?? c.title,
         summary: t.summary ?? c.summary,
+        teaser: c.teaser && {
+            ...c.teaser,
+            line: t.teaserLine ?? c.teaser.line,
+        },
         sections: t.sections ?? c.sections,
     };
 };
