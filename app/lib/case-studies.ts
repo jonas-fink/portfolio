@@ -247,8 +247,9 @@ const studies: CaseStudy[] = [
             'Cloudinary',
             'Docker',
         ],
+        live: 'https://redukt.tail2593e2.ts.net',
         repo: 'https://github.com/jonas-fink/redukt',
-        featured: false,
+        featured: true,
         sections: [
             {
                 heading: 'Situation',
@@ -358,6 +359,7 @@ const studies: CaseStudy[] = [
         ],
         live: 'https://docket.tail2593e2.ts.net',
         repo: 'https://github.com/jonas-fink/docket',
+        featured: true,
         sections: [
             {
                 heading: 'Situation',
@@ -465,6 +467,113 @@ const studies: CaseStudy[] = [
             '/projects/docket/projects.webp',
             '/projects/docket/task.webp',
             '/projects/docket/calendar.webp',
+        ],
+    },
+    {
+        slug: 'zugute',
+        title: 'Zugute – Benefits Check for Households',
+        started: '2026-09-09',
+        role: 'Full-Stack Developer',
+        summary:
+            'Nine German social benefits, one short questionnaire: Zugute estimates ' +
+            'whether an application is worth making, roughly how much to expect, and ' +
+            'where to apply. The check is anonymous and stores nothing. Every rule is ' +
+            'implemented from the law, and where the data is not enough the app says so ' +
+            'instead of guessing.',
+        tech: [
+            'React',
+            'TypeScript',
+            'Tailwind v4',
+            'Node.js',
+            'Express.js',
+            'MongoDB',
+            'Zod',
+            'Vitest',
+            'Docker',
+        ],
+        repo: 'https://github.com/jonas-fink/zugute',
+        featured: true,
+        sections: [
+            {
+                heading: 'Situation',
+                body:
+                    'In Germany, support for low-income households is spread across many laws and ' +
+                    'offices: housing benefit, child supplement, advance child maintenance, ' +
+                    'parental allowance, student aid, basic income support. The benefits also ' +
+                    'affect each other. One can exclude another, count as income for it, or take ' +
+                    'priority over it. Finding out what you are entitled to usually takes an ' +
+                    'appointment at an advice centre or prior knowledge that people under ' +
+                    'financial pressure rarely have. In more than ten years of social work I saw ' +
+                    'how often money goes unclaimed for exactly this reason.',
+            },
+            {
+                heading: 'Task',
+                body:
+                    'Build a web app that lets people check on their own whether an application ' +
+                    'is worthwhile and what order of magnitude to expect. It had to cover nine ' +
+                    'benefits and the interactions between them. Three constraints shaped the ' +
+                    'design. A silently wrong amount is worse than an honest “we cannot check ' +
+                    'this”. The anonymous check must not store anything, because income, rent and ' +
+                    'family details are sensitive. And because rates and allowances change every ' +
+                    'year, the app has to know when its own figures are out of date.',
+            },
+            {
+                heading: 'Action',
+                body:
+                    'Zugute is an npm-workspaces monorepo with a React app, an Express 5 API, ' +
+                    'shared Zod schemas and a framework-free package that holds all the benefit ' +
+                    'rules. That package may not import Express, Mongoose or the file system, ' +
+                    'which an ESLint rule enforces, so each calculation can be tested without a ' +
+                    'server or database. Each benefit is a pure module that knows only the ' +
+                    'household. A single orchestrator knows how benefits relate: declarative ' +
+                    'rules cover exclusions and income offsets, and a separate step tests whether ' +
+                    'child supplement and housing benefit together avoid the need for basic ' +
+                    'income support. The rule modules were written test-first, from researched ' +
+                    'specifications with legal references and worked examples. Rates live in ' +
+                    'versioned sets with an expiry date; CI fails when a value that is still ' +
+                    'awaiting confirmation reaches its review date. Rent levels for 10,712 ' +
+                    'municipalities ship with the repository, so a result can be reproduced from ' +
+                    'code and input alone. For local offices the API queries the ' +
+                    'public-administration directory PVOG from the server, so the operator never ' +
+                    'sees users’ IP addresses, and if several offices are equally plausible it ' +
+                    'shows none rather than guessing. Accounts are optional: saved households are ' +
+                    'encrypted with AES-256-GCM, passwords use Argon2id, refresh tokens rotate ' +
+                    'with reuse detection, saving requires explicit consent, and inactive ' +
+                    'accounts are deleted after a warning. The interface targets WCAG 2.1 AA, ' +
+                    'with contrast pairs covered by tests.',
+            },
+            {
+                heading: 'Result',
+                body:
+                    'All nine benefits calculate, including their effects on each other. The ' +
+                    'report shows a likely entitlement, a monthly amount, the reasons, the ' +
+                    'documents needed, the way to apply and follow-up benefits such as school ' +
+                    'supplies. More than 800 automated tests cover the rules, the API and the ' +
+                    'interface. The app runs in Docker on my own server but is not public yet. ' +
+                    'Still open before launch: the legal texts, an e-mail provider for accounts, ' +
+                    'a rehearsed backup restore, and a comparison of the parental allowance ' +
+                    'figures with the official calculator. Zugute gives a non-binding estimate, ' +
+                    'not legal advice.',
+            },
+            {
+                heading: 'Key Takeaways',
+                body:
+                    'The hard part was not the individual formulas but the way they interact. ' +
+                    'Keeping every module pure and putting all relationships into one ' +
+                    'orchestrator made those interactions visible and testable. “Cannot be ' +
+                    'checked” is a full result in its own right, not an error, and that made the ' +
+                    'app more trustworthy rather than less complete. Treating the legal status as ' +
+                    'versioned data with an expiry date turns a forgotten yearly update into a ' +
+                    'failing build instead of a wrong answer. And data minimisation is most ' +
+                    'reliable as architecture: the anonymous check cannot leak what it has no ' +
+                    'path to store.',
+            },
+        ],
+        images: [
+            '/projects/zugute/start.webp',
+            '/projects/zugute/selection.webp',
+            '/projects/zugute/housing.webp',
+            '/projects/zugute/report.webp',
         ],
     },
 ];

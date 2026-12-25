@@ -591,4 +591,178 @@ export const caseStudyTranslations: Record<
             ],
         },
     },
+    zugute: {
+        de: {
+            title: 'Zugute – Sozialleistungen prüfen',
+            summary:
+                'Neun Sozialleistungen, ein kurzer Fragebogen: Zugute schätzt ein, ob sich ein ' +
+                'Antrag lohnt, mit welchem Betrag ungefähr zu rechnen ist und wo er gestellt ' +
+                'wird. Die Prüfung ist anonym und speichert nichts. Jede Regel ist aus dem Gesetz ' +
+                'umgesetzt, und wo die Angaben nicht reichen, sagt die App das, statt zu raten.',
+            sections: [
+                {
+                    heading: 'Situation',
+                    body:
+                        'Hilfen für Haushalte mit wenig Geld verteilen sich in Deutschland auf viele ' +
+                        'Gesetze und Ämter: Wohngeld, Kinderzuschlag, Unterhaltsvorschuss, Elterngeld, ' +
+                        'BAföG, Grundsicherung. Dazu beeinflussen sich die Leistungen gegenseitig. Die ' +
+                        'eine schließt die andere aus, zählt dort als Einkommen oder geht ihr vor. Wer ' +
+                        'wissen will, was ihm zusteht, braucht meist einen Termin in einer ' +
+                        'Beratungsstelle oder Vorwissen, das Menschen unter finanziellem Druck selten ' +
+                        'haben. In mehr als zehn Jahren Sozialer Arbeit habe ich erlebt, wie oft Geld ' +
+                        'genau deshalb nicht beantragt wird.',
+                },
+                {
+                    heading: 'Aufgabe',
+                    body:
+                        'Eine Webanwendung bauen, mit der Menschen selbst prüfen können, ob sich ein ' +
+                        'Antrag lohnt und mit welcher Größenordnung sie rechnen können, für neun ' +
+                        'Leistungen samt ihren Wechselwirkungen. Drei Vorgaben prägten den Entwurf. Ein ' +
+                        'still falsch berechneter Betrag ist schlimmer als ein ehrliches „das können wir ' +
+                        'nicht prüfen“. Die anonyme Prüfung darf nichts speichern, denn Einkommen, Miete ' +
+                        'und Familienverhältnisse sind sensibel. Und weil sich Sätze und Freibeträge ' +
+                        'jedes Jahr ändern, muss die App wissen, wann ihre eigenen Zahlen veraltet sind.',
+                },
+                {
+                    heading: 'Umsetzung',
+                    body:
+                        'Zugute ist ein Monorepo mit npm workspaces: eine React-App, eine Express-5-API, ' +
+                        'geteilte Zod-Schemata und ein framework-freies Paket mit der gesamten Fachlogik. ' +
+                        'Dieses Paket darf weder Express noch Mongoose noch das Dateisystem importieren, ' +
+                        'was eine ESLint-Regel erzwingt; jede Berechnung ist dadurch ohne Server und ' +
+                        'Datenbank testbar. Jede Leistung ist ein reines Modul, das nur den Haushalt ' +
+                        'kennt. Allein der Orchestrator kennt die Beziehungen: Ausschlüsse und ' +
+                        'Anrechnungen stehen als deklarative Regeln, und ein eigener Schritt prüft, ob ' +
+                        'Kinderzuschlag und Wohngeld zusammen die Grundsicherung vermeiden. Die ' +
+                        'Rechenmodule entstanden testgetrieben, auf Basis recherchierter Spezifikationen ' +
+                        'mit Fundstellen und Rechenbeispielen. Die Beträge liegen in versionierten Sets ' +
+                        'mit Ablaufdatum; die CI schlägt fehl, sobald ein noch unbestätigter Wert seinen ' +
+                        'Prüftermin erreicht. Die Mietenstufen für 10.712 Gemeinden liegen im Repository, ' +
+                        'sodass sich ein Ergebnis allein aus Code und Eingaben reproduzieren lässt. ' +
+                        'Örtliche Stellen fragt die API serverseitig im Verwaltungsverzeichnis PVOG ab, ' +
+                        'damit dessen Betreiber keine IP-Adressen der Nutzer:innen sieht; kommen mehrere ' +
+                        'Stellen gleich gut in Frage, zeigt sie keine, statt zu raten. Konten sind ' +
+                        'freiwillig: Gespeicherte Haushalte sind mit AES-256-GCM verschlüsselt, ' +
+                        'Passwörter mit Argon2id gehasht, Refresh Tokens rotieren mit Reuse Detection, ' +
+                        'Speichern verlangt eine ausdrückliche Einwilligung, und inaktive Konten werden ' +
+                        'nach einer Vorwarnung gelöscht. Die Oberfläche ist auf WCAG 2.1 AA ausgelegt, ' +
+                        'die Kontrastpaare sind durch Tests abgesichert.',
+                },
+                {
+                    heading: 'Ergebnis',
+                    body:
+                        'Alle neun Leistungen rechnen, einschließlich ihrer Wirkung aufeinander. Der ' +
+                        'Report nennt den wahrscheinlichen Anspruch, den Monatsbetrag, die Gründe, die ' +
+                        'nötigen Unterlagen, den Antragsweg und Folgeleistungen wie den Schulbedarf. Mehr ' +
+                        'als 800 automatisierte Tests decken Regeln, API und Oberfläche ab. Die App läuft ' +
+                        'in Docker auf meinem eigenen Server, ist aber noch nicht öffentlich. Vor dem ' +
+                        'Start sind noch offen: die Rechtstexte, ein E-Mail-Anbieter für die Konten, eine ' +
+                        'geprobte Wiederherstellung der Backups und der Abgleich der Elterngeld-Werte mit ' +
+                        'dem amtlichen Rechner. Zugute liefert eine unverbindliche Einschätzung und keine ' +
+                        'Rechtsberatung.',
+                },
+                {
+                    heading: 'Fazit & Lessons Learned',
+                    body:
+                        'Schwierig waren nicht die einzelnen Formeln, sondern ihr Zusammenspiel. Alle ' +
+                        'Module rein zu halten und die Beziehungen in einem Orchestrator zu bündeln ' +
+                        'machte dieses Zusammenspiel sichtbar und testbar. „Nicht prüfbar“ ist ein ' +
+                        'vollwertiges Ergebnis und kein Fehler; das macht die App vertrauenswürdiger, ' +
+                        'nicht unvollständiger. Den Rechtsstand als versionierte Daten mit Ablaufdatum zu ' +
+                        'behandeln macht aus einer vergessenen Jahresanpassung einen roten Build statt ' +
+                        'einer falschen Auskunft. Und Datensparsamkeit wirkt am zuverlässigsten als ' +
+                        'Architektur: Die anonyme Prüfung kann nichts preisgeben, wofür es gar keinen ' +
+                        'Speicherweg gibt.',
+                },
+            ],
+        },
+        es: {
+            title: 'Zugute – Comprobador de ayudas sociales',
+            summary:
+                'Nueve ayudas sociales alemanas y un breve cuestionario: Zugute estima si merece ' +
+                'la pena presentar una solicitud, qué importe aproximado cabe esperar y dónde ' +
+                'solicitarlo. La comprobación es anónima y no guarda nada. Cada regla se ha ' +
+                'implementado a partir de la ley y, cuando los datos no bastan, la app lo dice en ' +
+                'lugar de adivinar.',
+            sections: [
+                {
+                    heading: 'Situación',
+                    body:
+                        'En Alemania, las ayudas para hogares con pocos ingresos están repartidas entre ' +
+                        'muchas leyes y oficinas: ayuda a la vivienda, suplemento por hijos, anticipo de ' +
+                        'pensión alimenticia, prestación parental, becas de estudio, renta básica. ' +
+                        'Además, las ayudas se influyen entre sí: una puede excluir a otra, contar como ' +
+                        'ingreso o tener prioridad. Saber a qué se tiene derecho suele exigir una cita en ' +
+                        'un centro de asesoramiento o conocimientos previos que las personas con apuros ' +
+                        'económicos rara vez tienen. En más de diez años de trabajo social vi con qué ' +
+                        'frecuencia se deja de pedir dinero precisamente por eso.',
+                },
+                {
+                    heading: 'Tarea',
+                    body:
+                        'Construir una aplicación web con la que cualquiera pueda comprobar por su cuenta ' +
+                        'si merece la pena una solicitud y qué orden de magnitud esperar, para nueve ' +
+                        'ayudas y sus interacciones. Tres condiciones marcaron el diseño. Un importe ' +
+                        'erróneo sin aviso es peor que un honesto «esto no lo podemos comprobar». La ' +
+                        'comprobación anónima no debe guardar nada, porque los ingresos, el alquiler y la ' +
+                        'situación familiar son datos sensibles. Y como los importes y límites cambian ' +
+                        'cada año, la app tiene que saber cuándo sus propias cifras han quedado ' +
+                        'obsoletas.',
+                },
+                {
+                    heading: 'Acción',
+                    body:
+                        'Zugute es un monorepo con npm workspaces: una app React, una API con Express 5, ' +
+                        'esquemas Zod compartidos y un paquete sin framework que contiene todas las ' +
+                        'reglas de las ayudas. Ese paquete no puede importar Express, Mongoose ni el ' +
+                        'sistema de archivos, algo que impone una regla de ESLint, de modo que cada ' +
+                        'cálculo se puede probar sin servidor ni base de datos. Cada ayuda es un módulo ' +
+                        'puro que solo conoce el hogar. Un único orquestador conoce las relaciones: las ' +
+                        'exclusiones y los cómputos de ingresos son reglas declarativas, y un paso aparte ' +
+                        'comprueba si el suplemento por hijos y la ayuda a la vivienda evitan juntos la ' +
+                        'necesidad de la renta básica. Los módulos de cálculo se escribieron empezando ' +
+                        'por las pruebas, a partir de especificaciones investigadas con referencias ' +
+                        'legales y ejemplos resueltos. Los importes están en conjuntos versionados con ' +
+                        'fecha de caducidad; la CI falla cuando un valor aún sin confirmar llega a su ' +
+                        'fecha de revisión. Los niveles de alquiler de 10.712 municipios se incluyen en ' +
+                        'el repositorio, así que un resultado se puede reproducir solo con el código y ' +
+                        'los datos introducidos. Para las oficinas locales, la API consulta desde el ' +
+                        'servidor el directorio administrativo PVOG, de modo que su operador nunca ve las ' +
+                        'direcciones IP de los usuarios; si varias oficinas son igual de plausibles, no ' +
+                        'muestra ninguna en lugar de adivinar. Las cuentas son opcionales: los hogares ' +
+                        'guardados se cifran con AES-256-GCM, las contraseñas usan Argon2id, los tokens ' +
+                        'de refresco rotan con detección de reutilización, guardar exige un ' +
+                        'consentimiento expreso y las cuentas inactivas se eliminan tras un aviso. La ' +
+                        'interfaz está orientada a WCAG 2.1 AA, con los pares de contraste cubiertos por ' +
+                        'pruebas.',
+                },
+                {
+                    heading: 'Resultado',
+                    body:
+                        'Las nueve ayudas se calculan, incluido el efecto de unas sobre otras. El informe ' +
+                        'muestra el derecho probable, el importe mensual, los motivos, los documentos ' +
+                        'necesarios, la vía de solicitud y ayudas derivadas como el material escolar. Más ' +
+                        'de 800 pruebas automatizadas cubren las reglas, la API y la interfaz. La app ' +
+                        'funciona en Docker en mi propio servidor, pero todavía no es pública. Antes del ' +
+                        'lanzamiento quedan pendientes los textos legales, un proveedor de correo para ' +
+                        'las cuentas, un ensayo de restauración de las copias de seguridad y el contraste ' +
+                        'de los importes de la prestación parental con la calculadora oficial. Zugute ' +
+                        'ofrece una estimación no vinculante, no asesoramiento jurídico.',
+                },
+                {
+                    heading: 'Conclusiones clave',
+                    body:
+                        'Lo difícil no fueron las fórmulas, sino cómo interactúan. Mantener puros todos ' +
+                        'los módulos y reunir las relaciones en un solo orquestador hizo que esas ' +
+                        'interacciones fueran visibles y comprobables. «No se puede comprobar» es un ' +
+                        'resultado de pleno derecho, no un error, y eso hace la app más fiable, no más ' +
+                        'incompleta. Tratar la situación legal como datos versionados con fecha de ' +
+                        'caducidad convierte una actualización anual olvidada en un build fallido en ' +
+                        'lugar de una respuesta equivocada. Y minimizar los datos funciona mejor como ' +
+                        'arquitectura: la comprobación anónima no puede filtrar lo que no tiene forma de ' +
+                        'guardar.',
+                },
+            ],
+        },
+    },
 };
