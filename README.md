@@ -30,6 +30,8 @@ app/
 ```
 
 Projects are content, not code — add or edit entries in `app/lib/case-studies.ts`.
+They are listed newest first by `started`. Images are either Cloudinary public IDs or
+files in `public/projects/<slug>/`, referenced with a leading slash.
 
 ## Development
 

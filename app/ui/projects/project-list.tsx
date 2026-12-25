@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { CldImage } from 'next-cloudinary';
+import ProjectImage from './project-image';
 import type { CaseStudy } from '@/app/lib/case-studies';
 import type { Locale } from '@/app/i18n/config';
 
@@ -52,7 +52,7 @@ const ProjectList = ({ studies, lang }: { studies: CaseStudy[]; lang: Locale }) 
                             [{String(studies.indexOf(c) + 1).padStart(2, '0')}]
                         </span>
                         {c.images?.[0] && (
-                            <CldImage
+                            <ProjectImage
                                 src={c.images[0]}
                                 width={480}
                                 height={270}
@@ -70,7 +70,7 @@ const ProjectList = ({ studies, lang }: { studies: CaseStudy[]; lang: Locale }) 
                                 )}
                             </div>
                             <p className="text-xs text-dim">
-                                {c.year} · {c.role}
+                                {c.started.slice(0, 7)} · {c.role}
                             </p>
                             <p className="text-sm text-muted leading-relaxed max-w-2xl">
                                 {c.summary}

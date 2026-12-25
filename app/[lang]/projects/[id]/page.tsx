@@ -1,10 +1,10 @@
 import { Metadata } from 'next';
 import type { CSSProperties } from 'react';
-import { CldImage } from 'next-cloudinary';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { caseStudies, getCaseStudy } from '@/app/lib/case-studies';
 import MediaGallery from '@/app/ui/projects/media-gallery';
+import ProjectImage from '@/app/ui/projects/project-image';
 import { locales, type Locale } from '../../../i18n/config';
 import { getDictionary } from '../../../i18n/get-dictionary';
 import { localeAlternates } from '../../../i18n/alternates';
@@ -61,7 +61,7 @@ const Page = async (props: {
                 <div className="flex flex-col gap-3">
                     <p className="text-xs text-dim fade">
                         ~/projects/<span className="text-accent">{c.slug}</span>{' '}
-                        · {c.year} · {c.role}
+                        · {c.started.slice(0, 7)} · {c.role}
                     </p>
                     <h1 className="text-3xl md:text-5xl font-bold leading-tight wipe">
                         {c.title}
@@ -104,7 +104,7 @@ const Page = async (props: {
             </header>
             {c.cover && (
                 <div className="overflow-hidden rounded-md border border-border">
-                    <CldImage
+                    <ProjectImage
                         src={c.cover}
                         alt={`${c.title} cover`}
                         width={1152}
