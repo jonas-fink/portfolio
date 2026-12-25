@@ -1,6 +1,7 @@
 'use client';
 import { useRef, useState } from 'react';
-import { CldImage, getCldVideoUrl } from 'next-cloudinary';
+import { getCldVideoUrl } from 'next-cloudinary';
+import ProjectImage from './project-image';
 
 // native scroll-snap strip, no arrows/autoplay/JS
 const MediaGallery = ({
@@ -25,7 +26,7 @@ const MediaGallery = ({
         <>
             <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory">
                 {images?.map((id) => (
-                    <CldImage
+                    <ProjectImage
                         key={id}
                         src={id}
                         width={880}
@@ -57,7 +58,7 @@ const MediaGallery = ({
                 {zoomed && (
                     // h-full + max-w-none: wide shots render taller than the viewport is
                     // wide, so the container scrolls horizontally instead of shrinking them
-                    <CldImage
+                    <ProjectImage
                         src={zoomed}
                         width={1920}
                         height={1080}

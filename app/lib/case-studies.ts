@@ -1,11 +1,14 @@
 export type CaseStudy = {
     slug: string;
     title: string;
-    year: string;
+    // date of the first commit (YYYY-MM-DD), drives the listing order
+    started: string;
     role: string;
     summary: string;
     tech: string[];
-    // cover / images / videos hold Cloudinary public IDs (e.g. 'fink-dev/shot1'), not URLs
+    // cover / images: Cloudinary public ID (e.g. 'fink-dev/shot1') or a file in
+    // public/, written with a leading slash (e.g. '/projects/docket/board.webp').
+    // videos: Cloudinary public IDs only
     cover?: string;
     live?: string;
     repo?: string;
@@ -15,11 +18,11 @@ export type CaseStudy = {
     videos?: string[];
 };
 
-export const caseStudies: CaseStudy[] = [
+const studies: CaseStudy[] = [
     {
         slug: 'cms',
         title: 'Client Management System for Social Work',
-        year: '2026',
+        started: '2026-05-20',
         role: 'Full-Stack Developer',
         summary:
             'Dashboards for specialists and coordinators in the field of social work: reports, ' +
@@ -122,7 +125,7 @@ export const caseStudies: CaseStudy[] = [
     {
         slug: 'lightme',
         title: 'lightMe - Holistic Health App',
-        year: '2026',
+        started: '2026-04-11',
         role: 'Full-Stack Developer',
         summary:
             'Nutrition-, Mood- and Movement-Tracking mit API-Kaskade (FatSecret, USDA, OpenFoodFacts), ' +
@@ -222,15 +225,16 @@ export const caseStudies: CaseStudy[] = [
         ],
     },
     {
-        slug: 'reciply',
-        title: 'Reciply – Recipe Scraper',
-        year: '2026',
+        slug: 'redukt',
+        title: 'Redukt – Recipes from Reels and Websites',
+        started: '2026-06-21',
         role: 'Full-Stack Developer',
         summary:
-            'Paste a social-media cooking reel URL and get back a clean, structured, editable ' +
-            'recipe you own. yt-dlp pulls the caption, Gemini parses it into title/ingredients/steps ' +
-            'behind Zod validation, and nothing is saved until you confirm. Personal library, ' +
-            'favorites, image uploads and a public community feed.',
+            'Paste a cooking reel or recipe website link and get back a clean, editable ' +
+            'recipe you own. Plan it into your week, send it to a shopping list sorted by ' +
+            'aisle and cook it step by step. Gemini does the parsing behind Zod ' +
+            'validation, nothing is saved until you confirm, and a chat assistant can ' +
+            'work in your library over MCP.',
         tech: [
             'React',
             'TypeScript',
@@ -239,252 +243,102 @@ export const caseStudies: CaseStudy[] = [
             'Express.js',
             'MongoDB',
             'Gemini API',
+            'MCP',
             'Cloudinary',
+            'Docker',
         ],
-        live: 'https://recipely-lhdc.onrender.com/',
-        repo: 'https://github.com/jonas-fink/recipe-scraper',
+        repo: 'https://github.com/jonas-fink/redukt',
         featured: false,
         sections: [
             {
                 heading: 'Situation',
                 body:
-                    'Recipe content lives in social-media reels, but the actual recipe is trapped in a ' +
-                    'caption you have to scroll, screenshot and retype by hand. No tool turned a video URL ' +
-                    'into a saved, structured recipe you actually own — the goal was one URL in, one ' +
-                    'structured recipe out, kept in your own library.',
+                    'Recipe content lives in social-media reels, but the actual recipe is trapped ' +
+                    'in a caption you have to scroll, screenshot and retype by hand. And a saved ' +
+                    'recipe is only the start: planning the week, shopping and cooking then ' +
+                    'happen in other apps or on paper. The goal was one URL in, one structured ' +
+                    'recipe out, kept in your own library and usable all the way to the stove.',
             },
             {
                 heading: 'Task',
                 body:
-                    'Build a full-stack app that takes an Instagram/Facebook reel URL and produces a clean, ' +
-                    'editable, persisted recipe with user accounts, images and optional community sharing — ' +
-                    'without polluting the database with unconfirmed AI output, and hardened enough to ' +
-                    'deploy. The core design constraint: extraction must not persist. Parsing returns an ' +
-                    'ephemeral draft the user edits and only then saves, so the DB never fills with AI ' +
-                    'guesses.',
+                    'Build a full-stack app that takes an Instagram, TikTok, Facebook or YouTube ' +
+                    'link, or any recipe website, and produces a clean, editable, persisted ' +
+                    'recipe with user accounts, images and optional community sharing. The core ' +
+                    'design constraint: extraction must not persist. Parsing returns an ephemeral ' +
+                    'draft the user edits and only then saves, so the database never fills with ' +
+                    'AI guesses. What began as the recipe scraper Reciply grew into a kitchen ' +
+                    'tool with a planner, shopping list and cook mode, and was rebranded to ' +
+                    'Redukt.',
             },
             {
                 heading: 'Action',
                 body:
-                    'The pipeline is URL → scraper → AI parser → editable preview → save. A caption-first ' +
-                    'scraper shells out to yt-dlp (--dump-json, no browser), covering ~80% of reels; Whisper ' +
-                    'transcription and headless-browser fallbacks are documented but deliberately deferred ' +
-                    'to keep v1 small. Captions go to Gemini with a responseSchema for structured output, ' +
-                    'and every result is Zod-validated before it reaches the client. Auth is JWT with ' +
-                    'short-lived access tokens (15 min) plus rotating refresh tokens (7 days, stored as a ' +
-                    'SHA-256 hash, delivered as an httpOnly cookie) with reuse detection, bcrypt (cost 12) ' +
-                    'for passwords, and per-userId ownership scoping on every read, write and delete (404 ' +
-                    'instead of leaking existence). Images upload to Cloudinary with the public_id derived ' +
-                    'deterministically from the stored URL, and a community feed lets users publish and ' +
-                    '"add to my library" as an independent snapshot; recipe identity is the sourceUrl, so ' +
-                    'duplicates return a 409 via app-level guards rather than a risky unique index. Expensive ' +
-                    'routes (extract, community) are cached in memory, rate limiters cover the global API ' +
-                    'plus extract, image-upload and refresh, env is Zod-validated at boot, errors use one ' +
-                    '{ message } envelope, and Express 5 async auto-forwarding removed ~16 redundant ' +
-                    'try/catch blocks.',
+                    'The pipeline is URL → scraper → AI parser → editable preview → save. The ' +
+                    'scraper has two paths: video hosts go through yt-dlp (--dump-json, no ' +
+                    'browser), every other site is read through its schema.org Recipe JSON-LD, ' +
+                    'with an SSRF guard that rejects private and loopback hosts. Whisper ' +
+                    'transcription and headless-browser fallbacks are documented but deliberately ' +
+                    'not built. The text goes to Gemini with a responseSchema, every result is ' +
+                    'Zod-validated before it reaches the client, and a daily cap limits ' +
+                    'extractions across all users. Recipes can also be entered by hand and sorted ' +
+                    'into private lists. The planner has week and month views with servings per ' +
+                    'entry; the shopping list scales and merges quantities and groups them by ' +
+                    'supermarket aisle using a multilingual keyword heuristic. Cook mode shows ' +
+                    'one step at a time with only the ingredients that step uses, supports ' +
+                    'swiping and keeps the screen on via the Wake Lock API. Auth is JWT with ' +
+                    'short-lived access tokens (15 min) plus rotating refresh tokens (7 days, ' +
+                    'stored as a SHA-256 hash, delivered as an httpOnly cookie) with reuse ' +
+                    'detection, bcrypt (cost 12), and ownership scoping on every read, write and ' +
+                    'delete. In the community feed users copy recipes as independent snapshots ' +
+                    'and rate them on taste, difficulty and nutrition. Recipe identity is the ' +
+                    'sourceUrl: duplicates return a 409, backed by unique indexes so concurrent ' +
+                    'requests cannot slip through. An MCP endpoint with a personal, revocable ' +
+                    'token lets Claude or another assistant list, read, create and update ' +
+                    'recipes, scoped to one user. One Docker image serves the API and the client ' +
+                    'from a single origin; GitHub Actions builds it on every push and rebuilds it ' +
+                    'weekly, because yt-dlp goes stale quickly.',
             },
             {
                 heading: 'Result',
                 body:
-                    'v1 runs end-to-end: URL → yt-dlp → Gemini → editable preview → MongoDB, with auth, ' +
-                    'per-user libraries, favorites, image uploads and a public community feed with dedup. ' +
-                    'It is deploy-hardened — in-memory caching, full rate-limiter coverage, boot-time env ' +
-                    'validation and strict ownership isolation. The scope is deliberately held to ' +
-                    'caption-based extraction with documented upgrade paths, so the codebase stays small ' +
-                    'enough to reason about.',
+                    'Redukt runs end-to-end, from the link through the editable preview to the ' +
+                    'plan, the shopping list and cook mode, as an installable, mobile-first PWA. ' +
+                    'On Android it appears in the share sheet, so a reel can be shared straight ' +
+                    'into it. A self-hosted instance is private by default: sign-ups are closed, ' +
+                    'and extraction and the community feed sit behind the login. Tests on Node’s ' +
+                    'built-in runner cover the recipe schema, the scraper, quantity merging and ' +
+                    'the API, including ownership, ratings and the MCP tools. Extraction ' +
+                    'deliberately stays limited to captions and structured page data, so a reel ' +
+                    'that never writes its recipe down still has to be entered by hand.',
             },
             {
                 heading: 'Key Takeaways',
                 body:
-                    'Scoping to the caption-first ladder and writing down the Whisper/headless fallbacks ' +
-                    'instead of building them kept v1 shippable without closing any doors. Keeping extract ' +
-                    'and save separate turned out to be the key architectural call — the database only ever ' +
-                    'holds recipes a human confirmed. App-level 409 dedup on sourceUrl avoided a unique ' +
-                    'index and its migration risk on existing data, and Express 5’s async auto-forwarding ' +
-                    'quietly deleted a whole class of boilerplate. The obvious next step is swapping the ' +
-                    'in-memory caches for Redis, already marked at the call site.',
+                    'Keeping extract and save separate turned out to be the key architectural ' +
+                    'call: the database only holds recipes a person confirmed. Writing down the ' +
+                    'Whisper and headless fallbacks instead of building them kept the first ' +
+                    'version shippable, and JSON-LD later opened up recipe websites without a ' +
+                    'browser. Duplicate protection started as app-level checks only; once ' +
+                    'concurrent requests mattered, unique indexes had to back them. Express 5’s ' +
+                    'async forwarding removed around 16 redundant try/catch blocks. The obvious ' +
+                    'next step is swapping the in-memory caches for Redis, already marked at the ' +
+                    'call site.',
             },
         ],
         images: [
-            'landingPage_nszsg1',
-            'analyzer_i0mkfi',
-            'library_umdtgd',
-            'communityRecipes_qfakfc',
-            'editMeal_lq6n3q',
+            '/projects/redukt/landing.webp',
+            '/projects/redukt/extract-preview.webp',
+            '/projects/redukt/library.webp',
+            '/projects/redukt/planner.webp',
+            '/projects/redukt/cart-aisles.webp',
+            '/projects/redukt/cook-mode.webp',
         ],
     },
     {
-        slug: 'ksoko',
-        title: 'KSoKo – Social Compass',
-        year: '2026',
-        role: 'Full-Stack Developer',
-        summary:
-            'A low-barrier social compass for Kassel: municipal events, community ' +
-            'activities and counselling services on one map and in filterable lists, ' +
-            'savable into a personal library that doubles as a calendar. Three ' +
-            'independent data pipelines (daily scraper, Nominatim geocoding backfill, ' +
-            'CSV partner import) feed one unified read API, plus a guest-usable chatbot ' +
-            'with structural guardrails against hallucinated recommendations.',
-        tech: [
-            'React',
-            'TypeScript',
-            'Node.js',
-            'Express.js',
-            'MongoDB',
-            'Gemini API',
-            'AWS S3',
-            'Docker',
-        ],
-        repo: 'https://github.com/jonas-fink/SokoRefactor',
-        featured: true,
-        sections: [
-            {
-                heading: 'Situation',
-                body:
-                    'In Kassel and comparable cities, knowledge about affordable family ' +
-                    'offerings and social counselling services is scattered. Debt counselling, ' +
-                    'addiction support, family services, asylum advice, public offices — spread ' +
-                    'across dozens of individual pages, municipal portals and PDFs. The very ' +
-                    'people who need this information most urgently, families and financially ' +
-                    'disadvantaged households, have the least time and institutional knowledge ' +
-                    'to piece it together. There was no single low-barrier surface connecting ' +
-                    '"what is happening" (events, activities) with "who helps" (counselling ' +
-                    'services), let alone one that made both savable into a personal calendar.',
-            },
-            {
-                heading: 'Task',
-                body:
-                    'The goal was a web application, starting with Kassel as the pilot city, ' +
-                    'that makes events and counselling services accessible on a map and in ' +
-                    'filterable lists, allows saving them into a personal library and calendar, ' +
-                    'and delivers provider details such as opening hours, address and phone ' +
-                    'number without a paywall or ticketing friction. The non-goals defined the ' +
-                    'task almost as much as the goals: no "second Eventim" with a commercial ' +
-                    'focus, no coldly bureaucratic interface — the application had to feel warm ' +
-                    'and accessible. Technically, the task was to design a data model and an ' +
-                    'architecture that merges three fundamentally different data sources — ' +
-                    'manually created activities, a scraped municipal events calendar and ' +
-                    'partner-supplied counselling data — into one consistent read API without ' +
-                    'duplicating logic per content type.',
-            },
-            {
-                heading: 'Action',
-                body:
-                    'The system is a classic three-tier MERN architecture (Express 5, ' +
-                    'MongoDB/Mongoose 9, React 19 + TypeScript, Node.js) in which a ' +
-                    'scraping/import pipeline sits alongside the API as an independent, ' +
-                    'asynchronous data producer rather than as part of the request path. The ' +
-                    'client talks exclusively to the Express API — never directly to MongoDB, ' +
-                    'Cloudinary, S3 or Gemini — so authorization, validation (Zod) and rate ' +
-                    'limiting are enforced in exactly one place. For the data model, the three ' +
-                    'content types Activity, ScrapedEvent and Beratung deliberately remained ' +
-                    'separate Mongoose models instead of a shared base collection — they share ' +
-                    'too few fields to justify inheritance. They are unified at the API boundary ' +
-                    'instead: GET /events merges Activity and ScrapedEvent into one ' +
-                    'date-sorted list, and a single polymorphic Favorite model (itemType + ' +
-                    'itemId via Mongoose refPath, compound unique index) makes all three equally ' +
-                    'savable — a saved item with a date is therefore already the calendar entry, ' +
-                    'and a separate Appointment model was deliberately left out. Categories run ' +
-                    'as a validated whitelist rather than foreign keys, so filtering stays a ' +
-                    'simple $in query instead of a populate() in every controller. Geodata is a ' +
-                    'required field on Activity and Beratung (GeoJSON Point with a 2dsphere ' +
-                    'index); for ScrapedEvent, where the city only supplies a venue name as ' +
-                    'text, the coordinate is backfilled asynchronously via Nominatim. ' +
-                    'Authentication uses a short-lived JWT access token (15 minutes, kept only ' +
-                    'in client memory, never in localStorage) together with a rotating, httpOnly ' +
-                    'refresh-token cookie (7 days); every refresh token belongs to a family, and ' +
-                    'reusing an already-rotated token immediately revokes the entire family — ' +
-                    'the standard protection against a stolen but belatedly used refresh token. ' +
-                    'Passwords are hashed with bcrypt, roles (user/creator/admin) run through a ' +
-                    'requireRole(...) middleware factory plus a generic isDocOwner(Model) for ' +
-                    'owner-or-admin rules; counselling-service data is deliberately restricted ' +
-                    'to adminOnly write access instead of the laxer creator role used for ' +
-                    'activities, because a wrong entry on a debt counselling service carries a ' +
-                    'different risk than a wrong event. On the data side, three independent ' +
-                    'pipelines feed the same read surface: a daily cron scraper against the ' +
-                    'municipal events calendar with idempotent upsert on externalId, a geocoding ' +
-                    'backfill against Nominatim (currently around 60% of the roughly 3,180 ' +
-                    'scraped venues resolved automatically), and a CSV partner import with its ' +
-                    'own parser for counselling organizations. A chatbot (POST /chat) helps ' +
-                    'users phrase a need in their own words and is deliberately usable by guests ' +
-                    'too, because the moment someone asks for help is often exactly the moment ' +
-                    'they do not want to create an account. The response structure makes ' +
-                    'safeguards mandatory fields rather than optional extras: every answer ' +
-                    'carries a handoff (a concrete human next step), a disclaimer is mandatory ' +
-                    'for financial, asylum or health topics, and a deterministic keyword check ' +
-                    'for emergency numbers runs before every model call — if it matches, neither ' +
-                    'the database nor Gemini is consulted. A knownOnly() filter discards every ' +
-                    'ID returned by the model that does not actually exist, structurally ruling ' +
-                    'out hallucinated recommendations; if Gemini fails, a deterministic keyword ' +
-                    'table takes over as fallback. Voice input returns a verbatim, untranslated ' +
-                    'transcript for review before sending — a German translation would be ' +
-                    'exactly what the feature’s target group could not verify. New accounts ' +
-                    'land in a skippable onboarding wizard; preferencesSetAt is set on skip as ' +
-                    'well, so "deliberately not answered" stays distinguishable from "never ' +
-                    'asked", and filter state lives entirely in the URL. A security review ' +
-                    'surfaced three silent bugs that went unnoticed in normal operation: a ' +
-                    'misconfigured trust proxy setting that lumped all users into one bucket for ' +
-                    'the IP-based rate limiter behind the reverse proxy, temp files never ' +
-                    'cleaned up on the error path during file upload, and client-side error ' +
-                    'handling that collapsed different API errors into one meaningless message. ' +
-                    'The application runs as a three-container Docker Compose stack (MongoDB ' +
-                    'with no published port, client behind nginx), automated via GitHub Actions ' +
-                    'on a self-hosted runner on every push to main.',
-            },
-            {
-                heading: 'Result',
-                body:
-                    'The application is fully functional for the MVP scope and running in ' +
-                    'production: users discover activities, municipal events and counselling ' +
-                    'services on a map and in lists filtered by category, language, target group ' +
-                    'and price, save them into a personal library that doubles as a calendar, ' +
-                    'and admin-curated counselling services provide opening hours, preferred ' +
-                    'contact channels and downloadable application documents via time-limited ' +
-                    'presigned S3 links. The chatbot offers guests and logged-in users alike a ' +
-                    'conversational entry point by text or voice, with structural safeguards ' +
-                    'against wrong recommendations and a 90-day history retention for logged-in ' +
-                    'users. A suite of 80 tests on Node.js’ built-in test runner covers ' +
-                    'exactly the places where a silent regression would be expensive: filter ' +
-                    'composition, category mapping, closed vocabularies, chat guardrails, ' +
-                    'import/scrape parsing and calendar math. Open and deliberately not hidden: ' +
-                    'Gemini still runs on the free tier, which must be moved to a paid tier ' +
-                    'before real users because of possible special categories of personal data ' +
-                    '(Art. 9 GDPR); the privacy policy exists as a legally unreviewed draft; ' +
-                    'feedback entries currently only land in the database with no delivery path; ' +
-                    'and MongoDB runs without authentication, which is only defensible because ' +
-                    'the port is not published and the host is not publicly reachable.',
-            },
-            {
-                heading: 'Key Takeaways',
-                body:
-                    'Node.js’ built-in test runner proved sufficient for a project of this ' +
-                    'size — no extra framework, no extra configuration layer. Recurring patterns ' +
-                    'like the native <dialog> element for the filter panel and chat modal saved a ' +
-                    'dedicated modal library, and a theme switch with no React context at all ' +
-                    '(the DOM itself as state, set by an inline script to prevent a flash of ' +
-                    'unstyled content) showed that not every piece of global state needs a ' +
-                    'context. The biggest lesson came from the security review: the trust proxy ' +
-                    'misconfiguration ran unnoticed for a long time because it only becomes ' +
-                    'visible under multi-user load — an indication that rate limiting and ' +
-                    'similar infrastructure middleware need explicit tests, not just a look at ' +
-                    'the code. For growing user numbers, the next steps would be moving the ' +
-                    'Gemini integration to a paid quota with a real cost cap, introducing a ' +
-                    'central env validation module that reports missing S3 or Gemini credentials ' +
-                    'at startup instead of at the first upload, and improving the geocoding hit ' +
-                    'rate through better fallback queries rather than through more code.',
-            },
-        ],
-        images: [
-            'Hero_bqvrcc',
-            'ChatModal_y6zull',
-            'filterMain_x6gigq',
-            'Beratung_n5eaxt',
-        ],
-    },
-    {
-        slug: 'amplify',
-        title: 'Amplify – Shared Project Boards',
-        year: '2026',
+        slug: 'docket',
+        title: 'Docket – Shared Project Boards',
+        started: '2026-09-15',
         role: 'Full-Stack Developer',
         summary:
             'A shared project board for a small team: tasks, an archive, files and ' +
@@ -502,8 +356,8 @@ export const caseStudies: CaseStudy[] = [
             'Cloudflare R2',
             'Docker',
         ],
-        live: 'https://amplify.tail2593e2.ts.net',
-        repo: 'https://github.com/jonas-fink/applify',
+        live: 'https://docket.tail2593e2.ts.net',
+        repo: 'https://github.com/jonas-fink/docket',
         sections: [
             {
                 heading: 'Situation',
@@ -536,57 +390,55 @@ export const caseStudies: CaseStudy[] = [
             {
                 heading: 'Action',
                 body:
-                    'The application is a Next.js 16 app (App Router, React 19, ' +
-                    'TypeScript, Tailwind v4) with Postgres via the postgres driver on ' +
-                    'Supabase, no ORM, Zod at the write boundaries, and Auth.js ' +
-                    'credentials whose passwords are hashed with bcrypt. Task writes ' +
-                    'go through a single module, task-writes: a transaction checks ' +
-                    'project_members first and only then inserts or updates. Server ' +
-                    'Actions in the UI and the six MCP tools (applify_list_projects, ' +
-                    'applify_list_tasks, ' +
-                    'applify_create_task, applify_create_subtask, applify_update_task, ' +
-                    'applify_update_subtask) call that same module, so a task created by ' +
-                    'an agent passes the same rules as one from the form. Agent ' +
-                    'authentication deliberately has a single verifier. A bearer key ' +
-                    'with the apl_ prefix is stored as a SHA-256 hash, shown to the user ' +
-                    'only once, and capped at ten keys per account. Claude and ChatGPT ' +
-                    'arrive via OAuth with an authorization code and PKCE S256; only ' +
-                    'claude.ai and chatgpt.com are accepted as clients, the authorization ' +
-                    'code is deleted on exchange, and the access token is itself a row ' +
-                    'in api_keys. The MCP handler therefore never grows a second auth ' +
-                    'path. Invite links store only the hash of the token, with expiry ' +
-                    'and revocation. Files live in a private R2 bucket; the upload uses ' +
-                    'a short-lived presigned PUT URL, the row stays pending until the ' +
-                    'object’s size and type are confirmed, at 50 MB and an allowlist of ' +
-                    'file types. The archive is a status rather than a second table: the ' +
-                    'board shows only open, in progress and done, while the summary route ' +
-                    'still counts archived tasks, so completed history does not disappear ' +
-                    'when it leaves the board. An optional Gemini narration only rephrases ' +
-                    'that deterministic summary and runs only when a key is set. The app ' +
-                    'ships as a Docker Compose stack via GitHub Actions on a self-hosted ' +
-                    'runner on every push to main. The app container binds only ' +
-                    '127.0.0.1:3000; a Tailscale sidecar serves it through Funnel on port ' +
-                    '443, because 443 on the host is already taken by another application ' +
-                    'and connectors cannot reach a different port.',
+                    'The application is a Next.js 16 app (App Router, React 19, TypeScript, ' +
+                    'Tailwind v4) with Postgres via the postgres driver on Supabase, no ORM, Zod ' +
+                    'at the write boundaries, and Auth.js credentials whose passwords are hashed ' +
+                    'with bcrypt. Task writes go through a single module, task-writes: a ' +
+                    'transaction checks project_members first and only then inserts or updates. ' +
+                    'Server Actions in the UI and the six MCP tools (docket_list_projects, ' +
+                    'docket_list_tasks, docket_create_task, docket_create_subtask, ' +
+                    'docket_update_task, docket_update_subtask) call that same module, so a task ' +
+                    'created by an agent passes the same rules as one from the form. Agent ' +
+                    'authentication deliberately has a single verifier. A bearer key with the ' +
+                    'dkt_ prefix is stored as a SHA-256 hash, shown to the user only once, and ' +
+                    'capped at ten keys per account. Claude and ChatGPT arrive via OAuth with an ' +
+                    'authorization code and PKCE S256; only claude.ai and chatgpt.com are ' +
+                    'accepted as clients, the authorization code is deleted on exchange, and the ' +
+                    'access token is itself a row in api_keys. The MCP handler therefore never ' +
+                    'grows a second auth path. Invite links store only the hash of the token, ' +
+                    'with expiry and revocation. Files live in a private R2 bucket; the upload ' +
+                    'uses a short-lived presigned PUT URL, the row stays pending until the ' +
+                    'object’s size and type are confirmed, at 50 MB and an allowlist of file ' +
+                    'types. The archive is a status rather than a second table: the board shows ' +
+                    'only open, in progress and done, while the summary route still counts ' +
+                    'archived tasks, so completed history does not disappear when it leaves the ' +
+                    'board. An optional Gemini narration only rephrases that deterministic ' +
+                    'summary and runs only when a key is set. Login and sign-up are rate-limited. ' +
+                    'The app ships as a Docker Compose stack: GitHub ' +
+                    'Actions builds the image on every push to main, and the server pulls it from ' +
+                    'a cron job, so no self-hosted runner executes code from a public repository. ' +
+                    'The app container binds only 127.0.0.1:3000; a Tailscale sidecar serves it ' +
+                    'through Funnel on port 443, because 443 on the host is already taken by ' +
+                    'another application and connectors cannot reach a different port.',
             },
             {
                 heading: 'Result',
                 body:
-                    'The application works for this scope and is running: signed-in ' +
-                    'members see their boards, search the title and description of their ' +
-                    'own projects, invite people by link, remove members — their ' +
-                    'assignments are cleared and the last owner stays — create tasks ' +
-                    'with priority, due date and a checklist, move finished work into ' +
-                    'the archive, and attach files to a project or a task. The same ' +
-                    'person can connect an agent under their account; the agent lists ' +
-                    'and writes only where they are a member. Open and deliberately not ' +
-                    'hidden: there is no automated test suite; the schema is applied by ' +
-                    'hand in the Supabase SQL editor and not by the container; the app ' +
-                    'role bypasses row-level security, yet RLS is on and there are no ' +
-                    'policies for anon, so a leaked anon key cannot read the tables, ' +
-                    'including password hashes and invite tokens; OAuth access tokens ' +
-                    'last seven days; a Gemini briefing sends task text to Google and ' +
-                    'runs only when GEMINI_API_KEY is set.',
+                    'The application works for this scope and is running: signed-in members see ' +
+                    'their boards, search the title and description of their own projects, invite ' +
+                    'people by link, remove members — their assignments are cleared and the last ' +
+                    'owner stays — create tasks with priority, due date and a checklist, move ' +
+                    'finished work into the archive, and attach files to a project or a task, ' +
+                    'sorted into folders. A calendar shows due dates across all boards, in-app ' +
+                    'notifications report invites and assignments, and an owner can hand a ' +
+                    'project over. The same person can connect an agent under their account; the ' +
+                    'agent lists and writes only where they are a member. Open and deliberately ' +
+                    'not hidden: only the rate limiter has automated tests; the schema is applied ' +
+                    'by hand in the Supabase SQL editor and not by the container; the app role ' +
+                    'bypasses row-level security, yet RLS is on and there are no policies for ' +
+                    'anon, so a leaked anon key cannot read the tables, including password hashes ' +
+                    'and invite tokens; OAuth access tokens last seven days; a Gemini briefing ' +
+                    'sends task text to Google and runs only when GEMINI_API_KEY is set.',
             },
             {
                 heading: 'Key Takeaways',
@@ -609,13 +461,18 @@ export const caseStudies: CaseStudy[] = [
             },
         ],
         images: [
-            'projects_dashboard_lsxml9',
-            'aisummary_vuk7em',
-            'createtask_jbafnr',
-            'taskboard_hrqhaf',
+            '/projects/docket/board.webp',
+            '/projects/docket/projects.webp',
+            '/projects/docket/task.webp',
+            '/projects/docket/calendar.webp',
         ],
     },
 ];
+
+// newest first, wherever an entry sits in the array above
+export const caseStudies = studies.sort((a, b) =>
+    b.started.localeCompare(a.started),
+);
 
 import type { Locale } from '../i18n/config';
 import { caseStudyTranslations } from './case-studies.i18n';

@@ -25,7 +25,7 @@ const Projects = ({ lang, dict }: { lang: Locale; dict: Dictionary }) => {
                         className="row reveal grid gap-2 md:grid-cols-[110px_1fr_260px_24px] md:gap-6 md:items-center py-5 px-1 md:px-4 border-b border-border"
                     >
                         <span className="text-xs text-dim">
-                            drwxr-xr-x · {c.year}
+                            drwxr-xr-x · {c.started.slice(0, 7)}
                         </span>
                         <span className="flex flex-col gap-1.5">
                             <span className="text-lg font-bold">{c.title}</span>

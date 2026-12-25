@@ -379,221 +379,192 @@ export const caseStudyTranslations: Record<
             ],
         },
     },
-    reciply: {
+    redukt: {
         de: {
-            title: 'Reciply – Rezept-Scraper',
+            title: 'Redukt – Rezepte aus Reels und Websites',
             summary:
-                'Füge die URL eines Koch-Reels aus den sozialen Medien ein und erhalte ein sauberes, ' +
-                'strukturiertes, editierbares Rezept, das dir gehört. yt-dlp zieht die Caption, Gemini ' +
-                'parst sie hinter Zod-Validierung in Titel/Zutaten/Schritte, und nichts wird gespeichert, ' +
-                'bis du bestätigst. Persönliche Bibliothek, Favoriten, Bild-Uploads und ein öffentlicher ' +
-                'Community-Feed.',
+                'Füge den Link zu einem Koch-Reel oder einer Rezept-Website ein und erhalte ein ' +
+                'sauberes, editierbares Rezept, das dir gehört. Plane es in deine Woche ein, ' +
+                'schick es auf eine nach Supermarktregalen sortierte Einkaufsliste und koche es ' +
+                'Schritt für Schritt. Gemini parst hinter Zod-Validierung, gespeichert wird erst ' +
+                'nach deiner Bestätigung, und ein Chat-Assistent kann per MCP in deiner ' +
+                'Bibliothek arbeiten.',
             sections: [
                 {
                     heading: 'Situation',
                     body:
-                        'Rezept-Inhalte leben in Social-Media-Reels, doch das eigentliche Rezept steckt in ' +
-                        'einer Caption, die man scrollen, per Screenshot festhalten und von Hand abtippen ' +
-                        'muss. Kein Tool machte aus einer Video-URL ein gespeichertes, strukturiertes Rezept, ' +
-                        'das einem selbst gehört – das Ziel war: eine URL rein, ein strukturiertes Rezept ' +
-                        'raus, abgelegt in der eigenen Bibliothek.',
+                        'Rezept-Inhalte leben in Social-Media-Reels, doch das eigentliche Rezept steckt ' +
+                        'in einer Caption, die man scrollen, per Screenshot festhalten und von Hand ' +
+                        'abtippen muss. Und ein gespeichertes Rezept ist erst der Anfang: Wochenplanung, ' +
+                        'Einkauf und Kochen passieren danach in anderen Apps oder auf Papier. Das Ziel ' +
+                        'war: eine URL rein, ein strukturiertes Rezept raus, abgelegt in der eigenen ' +
+                        'Bibliothek und nutzbar bis an den Herd.',
                 },
                 {
                     heading: 'Aufgabe',
                     body:
-                        'Eine Full-Stack-App bauen, die aus einer Instagram-/Facebook-Reel-URL ein sauberes, ' +
-                        'editierbares, persistiertes Rezept mit Nutzerkonten, Bildern und optionalem ' +
-                        'Community-Sharing erzeugt – ohne die Datenbank mit unbestätigtem KI-Output zu ' +
-                        'füllen und robust genug für den Deploy. Die zentrale Design-Vorgabe: Die Extraktion ' +
-                        'darf nicht persistieren. Das Parsen liefert einen flüchtigen Entwurf, den der:die ' +
-                        'Nutzer:in bearbeitet und erst dann speichert, sodass sich die DB nie mit KI-Rateraten ' +
-                        'füllt.',
+                        'Eine Full-Stack-App bauen, die aus einem Instagram-, TikTok-, Facebook- oder ' +
+                        'YouTube-Link oder einer beliebigen Rezept-Website ein sauberes, editierbares, ' +
+                        'persistiertes Rezept erzeugt, mit Nutzerkonten, Bildern und optionalem ' +
+                        'Community-Sharing. Die zentrale Design-Vorgabe: Die Extraktion darf nicht ' +
+                        'persistieren. Das Parsen liefert einen flüchtigen Entwurf, der erst nach der ' +
+                        'Bearbeitung gespeichert wird, sodass sich die Datenbank nie mit geratenen ' +
+                        'KI-Angaben füllt. Aus dem Rezept-Scraper Reciply wurde so ein Küchenwerkzeug mit ' +
+                        'Planer, Einkaufsliste und Kochmodus, das heute Redukt heißt.',
                 },
                 {
                     heading: 'Umsetzung',
                     body:
-                        'Die Pipeline ist URL → Scraper → KI-Parser → editierbare Vorschau → Speichern. Ein ' +
-                        'Caption-First-Scraper ruft yt-dlp auf (--dump-json, ohne Browser) und deckt ~80 % ' +
-                        'der Reels ab; Whisper-Transkription und Headless-Browser-Fallbacks sind ' +
-                        'dokumentiert, aber bewusst zurückgestellt, um v1 klein zu halten. Die Captions gehen ' +
-                        'an Gemini mit einem responseSchema für strukturierten Output, und jedes Ergebnis ' +
-                        'wird Zod-validiert, bevor es den Client erreicht. Die Auth ist JWT mit kurzlebigen ' +
-                        'Access Tokens (15 Min) plus rotierenden Refresh Tokens (7 Tage, als SHA-256-Hash ' +
-                        'gespeichert, als httpOnly-Cookie ausgeliefert) mit Reuse Detection, bcrypt (Cost 12) ' +
-                        'für Passwörter und einem Ownership-Scoping pro userId bei jedem Lesen, Schreiben und ' +
-                        'Löschen (404 statt Existenz preiszugeben). Bilder werden zu Cloudinary hochgeladen, ' +
-                        'wobei die public_id deterministisch aus der gespeicherten URL abgeleitet wird, und ' +
-                        'ein Community-Feed lässt Nutzer:innen veröffentlichen und als eigenständigen ' +
-                        'Snapshot „zur Bibliothek hinzufügen“; die Rezept-Identität ist die sourceUrl, sodass ' +
-                        'Duplikate über App-Level-Guards ein 409 zurückgeben statt über einen riskanten ' +
-                        'Unique-Index. Teure Routen (extract, community) werden im Memory gecacht, ' +
-                        'Rate-Limiter decken die globale API plus Extract, Bild-Upload und Refresh ab, die ' +
-                        'Umgebung wird beim Boot Zod-validiert, Fehler nutzen ein einziges { message }-' +
-                        'Envelope, und das async Auto-Forwarding von Express 5 hat ~16 überflüssige ' +
-                        'try/catch-Blöcke entfernt.',
+                        'Die Pipeline ist URL → Scraper → KI-Parser → editierbare Vorschau → Speichern. ' +
+                        'Der Scraper kennt zwei Wege: Video-Plattformen laufen über yt-dlp (--dump-json, ' +
+                        'ohne Browser), jede andere Seite wird über ihr schema.org-Recipe-JSON-LD ' +
+                        'gelesen, mit einem SSRF-Schutz, der private und Loopback-Hosts ablehnt. ' +
+                        'Whisper-Transkription und Headless-Browser-Fallbacks sind dokumentiert, aber ' +
+                        'bewusst nicht gebaut. Der Text geht mit einem responseSchema an Gemini, jedes ' +
+                        'Ergebnis wird Zod-validiert, bevor es den Client erreicht, und ein Tageslimit ' +
+                        'begrenzt die Extraktionen über alle Nutzer:innen. Rezepte lassen sich auch von ' +
+                        'Hand anlegen und in private Listen sortieren. Der Planer bietet Wochen- und ' +
+                        'Monatsansicht mit Portionen pro Eintrag; die Einkaufsliste skaliert Mengen, ' +
+                        'fasst sie zusammen und gruppiert sie über eine mehrsprachige Stichwort-Heuristik ' +
+                        'nach Supermarktregal. Der Kochmodus zeigt einen Schritt nach dem anderen mit ' +
+                        'genau den Zutaten, die er braucht, lässt sich wischen und hält den Bildschirm ' +
+                        'über die Wake Lock API an. Die Auth ist JWT mit kurzlebigen Access Tokens (15 ' +
+                        'Min) plus rotierenden Refresh Tokens (7 Tage, als SHA-256-Hash gespeichert, als ' +
+                        'httpOnly-Cookie ausgeliefert) mit Reuse Detection, bcrypt (Cost 12) und ' +
+                        'Ownership-Scoping bei jedem Lesen, Schreiben und Löschen. Im Community-Feed ' +
+                        'kopieren Nutzer:innen Rezepte als eigenständige Snapshots und bewerten sie nach ' +
+                        'Geschmack, Schwierigkeit und Nährwert. Die Rezept-Identität ist die sourceUrl: ' +
+                        'Duplikate liefern ein 409, abgesichert durch Unique-Indizes, damit auch ' +
+                        'gleichzeitige Anfragen nicht durchrutschen. Ein MCP-Endpunkt mit persönlichem, ' +
+                        'widerrufbarem Token lässt Claude oder einen anderen Assistenten Rezepte ' +
+                        'auflisten, lesen, anlegen und ändern, beschränkt auf ein Konto. Ein einziges ' +
+                        'Docker-Image liefert API und Client von einem Origin; GitHub Actions baut es bei ' +
+                        'jedem Push und zusätzlich wöchentlich neu, weil yt-dlp schnell veraltet.',
                 },
                 {
                     heading: 'Ergebnis',
                     body:
-                        'v1 läuft durchgängig: URL → yt-dlp → Gemini → editierbare Vorschau → MongoDB, mit ' +
-                        'Auth, Bibliotheken pro Nutzer:in, Favoriten, Bild-Uploads und einem öffentlichen ' +
-                        'Community-Feed mit Dedup. Es ist deploy-gehärtet – In-Memory-Caching, vollständige ' +
-                        'Rate-Limiter-Abdeckung, Env-Validierung beim Boot und strikte Ownership-Isolation. ' +
-                        'Der Umfang bleibt bewusst auf Caption-basierte Extraktion mit dokumentierten ' +
-                        'Upgrade-Pfaden begrenzt, sodass die Codebasis überschaubar bleibt.',
+                        'Redukt läuft durchgängig, vom Link über die editierbare Vorschau bis zu Plan, ' +
+                        'Einkaufsliste und Kochmodus, als installierbare Mobile-First-PWA. Unter Android ' +
+                        'erscheint sie im Teilen-Menü, sodass ein Reel direkt hineingeteilt werden kann. ' +
+                        'Eine selbst gehostete Instanz ist standardmäßig privat: Registrierungen sind ' +
+                        'geschlossen, Extraktion und Community-Feed liegen hinter dem Login. Tests auf ' +
+                        'dem eingebauten Test-Runner von Node decken das Rezept-Schema, den Scraper, das ' +
+                        'Zusammenfassen von Mengen und die API ab, einschließlich Ownership, Bewertungen ' +
+                        'und MCP-Tools. Die Extraktion bleibt bewusst auf Captions und strukturierte ' +
+                        'Seitendaten begrenzt: Ein Reel, das sein Rezept nirgends ausschreibt, muss ' +
+                        'weiterhin von Hand eingetragen werden.',
                 },
                 {
                     heading: 'Fazit & Lessons Learned',
                     body:
-                        'Der Zuschnitt auf die Caption-First-Leiter und das Aufschreiben – statt Bauen – der ' +
-                        'Whisper-/Headless-Fallbacks hielt v1 auslieferbar, ohne Türen zu schließen. Extract ' +
-                        'und Save getrennt zu halten war die entscheidende Architekturentscheidung – die ' +
-                        'Datenbank enthält nur von Menschen bestätigte Rezepte. App-Level-409-Dedup über die ' +
-                        'sourceUrl vermied einen Unique-Index und dessen Migrationsrisiko auf Bestandsdaten, ' +
-                        'und das async Auto-Forwarding von Express 5 hat still eine ganze Klasse Boilerplate ' +
-                        'gelöscht. Der naheliegende nächste Schritt ist der Tausch der In-Memory-Caches gegen ' +
-                        'Redis, bereits an der Aufrufstelle markiert.',
+                        'Extract und Save getrennt zu halten war die entscheidende ' +
+                        'Architekturentscheidung: Die Datenbank enthält nur von Menschen bestätigte ' +
+                        'Rezepte. Die Whisper- und Headless-Fallbacks aufzuschreiben statt zu bauen hielt ' +
+                        'die erste Version auslieferbar, und JSON-LD erschloss später Rezept-Websites ' +
+                        'ganz ohne Browser. Der Duplikatschutz bestand anfangs nur aus Prüfungen in der ' +
+                        'App; sobald gleichzeitige Anfragen zählten, mussten Unique-Indizes ihn ' +
+                        'absichern. Das async Forwarding von Express 5 hat rund 16 überflüssige ' +
+                        'try/catch-Blöcke entfernt. Der naheliegende nächste Schritt ist der Tausch der ' +
+                        'In-Memory-Caches gegen Redis, bereits an der Aufrufstelle markiert.',
                 },
             ],
         },
         es: {
-            title: 'Reciply – Extractor de recetas',
+            title: 'Redukt – Recetas a partir de reels y webs',
             summary:
-                'Pega la URL de un reel de cocina de redes sociales y recibe una receta limpia, ' +
-                'estructurada y editable que te pertenece. yt-dlp extrae la descripción, Gemini la ' +
-                'convierte en título/ingredientes/pasos con validación de Zod, y no se guarda nada hasta ' +
-                'que confirmas. Biblioteca personal, favoritos, subida de imágenes y un feed comunitario ' +
-                'público.',
+                'Pega el enlace de un reel de cocina o de una web de recetas y recibe una receta ' +
+                'limpia y editable que te pertenece. Planifícala en tu semana, envíala a una ' +
+                'lista de la compra ordenada por pasillos y cocínala paso a paso. Gemini la ' +
+                'interpreta con validación de Zod, no se guarda nada hasta que confirmas, y un ' +
+                'asistente de chat puede trabajar en tu biblioteca mediante MCP.',
             sections: [
                 {
                     heading: 'Situación',
                     body:
-                        'El contenido de recetas vive en reels de redes sociales, pero la receta en sí queda ' +
-                        'atrapada en una descripción que hay que desplazar, capturar y volver a teclear a ' +
-                        'mano. Ninguna herramienta convertía la URL de un vídeo en una receta guardada y ' +
-                        'estructurada que fuera realmente tuya —el objetivo era: una URL de entrada, una ' +
-                        'receta estructurada de salida, guardada en tu propia biblioteca.',
+                        'El contenido de recetas vive en reels de redes sociales, pero la receta en sí ' +
+                        'queda atrapada en una descripción que hay que desplazar, capturar y volver a ' +
+                        'teclear a mano. Y una receta guardada es solo el principio: planificar la ' +
+                        'semana, comprar y cocinar ocurre después en otras apps o en papel. El objetivo ' +
+                        'era: una URL de entrada, una receta estructurada de salida, guardada en tu ' +
+                        'propia biblioteca y utilizable hasta llegar a los fogones.',
                 },
                 {
                     heading: 'Tarea',
                     body:
-                        'Construir una app full-stack que tome la URL de un reel de Instagram/Facebook y ' +
-                        'produzca una receta limpia, editable y persistida con cuentas de usuario, imágenes y ' +
-                        'compartición comunitaria opcional —sin contaminar la base de datos con salida de IA ' +
-                        'sin confirmar, y lo bastante endurecida para desplegarla. La restricción de diseño ' +
-                        'central: la extracción no debe persistir. El parseo devuelve un borrador efímero que ' +
-                        'el usuario edita y solo entonces guarda, de modo que la BD nunca se llena de ' +
-                        'conjeturas de la IA.',
+                        'Construir una app full-stack que tome un enlace de Instagram, TikTok, Facebook o ' +
+                        'YouTube, o cualquier web de recetas, y produzca una receta limpia, editable y ' +
+                        'persistida, con cuentas de usuario, imágenes y compartición comunitaria ' +
+                        'opcional. La restricción de diseño central: la extracción no debe persistir. El ' +
+                        'análisis devuelve un borrador efímero que el usuario edita y solo entonces ' +
+                        'guarda, de modo que la base de datos nunca se llena de conjeturas de la IA. Lo ' +
+                        'que empezó como el extractor de recetas Reciply creció hasta ser una herramienta ' +
+                        'de cocina con planificador, lista de la compra y modo cocina, y pasó a llamarse ' +
+                        'Redukt.',
                 },
                 {
                     heading: 'Acción',
                     body:
-                        'La pipeline es URL → scraper → parser de IA → vista previa editable → guardar. Un ' +
-                        'scraper que prioriza la descripción invoca yt-dlp (--dump-json, sin navegador) y ' +
-                        'cubre ~80 % de los reels; la transcripción con Whisper y los fallbacks con navegador ' +
-                        'headless están documentados pero deliberadamente aplazados para mantener v1 pequeña. ' +
-                        'Las descripciones van a Gemini con un responseSchema para salida estructurada, y ' +
-                        'cada resultado se valida con Zod antes de llegar al cliente. La autenticación es JWT ' +
-                        'con tokens de acceso de vida corta (15 min) más tokens de refresco rotatorios (7 ' +
-                        'días, guardados como hash SHA-256 y entregados como cookie httpOnly) con detección ' +
-                        'de reutilización, bcrypt (coste 12) para las contraseñas y un alcance de propiedad ' +
-                        'por userId en cada lectura, escritura y borrado (404 en lugar de filtrar la ' +
-                        'existencia). Las imágenes se suben a Cloudinary con el public_id derivado de forma ' +
-                        'determinista de la URL guardada, y un feed comunitario permite a los usuarios ' +
-                        'publicar y «añadir a mi biblioteca» como un snapshot independiente; la identidad de ' +
-                        'la receta es la sourceUrl, así que los duplicados devuelven un 409 mediante guardas a ' +
-                        'nivel de aplicación en vez de un índice único arriesgado. Las rutas costosas ' +
-                        '(extract, community) se cachean en memoria, los rate limiters cubren la API global ' +
-                        'más extract, subida de imágenes y refresco, el entorno se valida con Zod al ' +
-                        'arrancar, los errores usan un único envoltorio { message }, y el auto-reenvío async ' +
-                        'de Express 5 eliminó ~16 bloques try/catch redundantes.',
+                        'La pipeline es URL → scraper → parser de IA → vista previa editable → guardar. ' +
+                        'El scraper tiene dos vías: las plataformas de vídeo pasan por yt-dlp ' +
+                        '(--dump-json, sin navegador) y cualquier otra web se lee a través de su JSON-LD ' +
+                        'Recipe de schema.org, con una protección SSRF que rechaza hosts privados y de ' +
+                        'loopback. La transcripción con Whisper y los fallbacks con navegador headless ' +
+                        'están documentados, pero deliberadamente sin construir. El texto va a Gemini con ' +
+                        'un responseSchema, cada resultado se valida con Zod antes de llegar al cliente y ' +
+                        'un tope diario limita las extracciones entre todos los usuarios. Las recetas ' +
+                        'también se pueden introducir a mano y ordenar en listas privadas. El ' +
+                        'planificador ofrece vista semanal y mensual con raciones por entrada; la lista ' +
+                        'de la compra escala y combina cantidades y las agrupa por pasillo del ' +
+                        'supermercado con una heurística multilingüe de palabras clave. El modo cocina ' +
+                        'muestra un paso cada vez con solo los ingredientes que necesita, permite ' +
+                        'deslizar y mantiene la pantalla encendida mediante la Wake Lock API. La ' +
+                        'autenticación es JWT con tokens de acceso de vida corta (15 min) más tokens de ' +
+                        'refresco rotatorios (7 días, guardados como hash SHA-256 y entregados como ' +
+                        'cookie httpOnly) con detección de reutilización, bcrypt (coste 12) y control de ' +
+                        'propiedad en cada lectura, escritura y borrado. En el feed comunitario los ' +
+                        'usuarios copian recetas como snapshots independientes y las valoran por sabor, ' +
+                        'dificultad y valor nutricional. La identidad de la receta es la sourceUrl: los ' +
+                        'duplicados devuelven un 409, respaldado por índices únicos para que las ' +
+                        'peticiones simultáneas no se cuelen. Un endpoint MCP con un token personal y ' +
+                        'revocable permite a Claude u otro asistente listar, leer, crear y actualizar ' +
+                        'recetas, limitado a un solo usuario. Una única imagen Docker sirve la API y el ' +
+                        'cliente desde un mismo origen; GitHub Actions la construye en cada push y la ' +
+                        'reconstruye cada semana, porque yt-dlp queda obsoleto rápidamente.',
                 },
                 {
                     heading: 'Resultado',
                     body:
-                        'La v1 funciona de extremo a extremo: URL → yt-dlp → Gemini → vista previa editable → ' +
-                        'MongoDB, con autenticación, bibliotecas por usuario, favoritos, subida de imágenes y ' +
-                        'un feed comunitario público con deduplicación. Está endurecida para desplegar ' +
-                        '—caché en memoria, cobertura completa de rate limiters, validación del entorno al ' +
-                        'arrancar y aislamiento estricto de propiedad. El alcance se mantiene ' +
-                        'deliberadamente en la extracción basada en descripciones con rutas de mejora ' +
-                        'documentadas, de modo que la base de código siga siendo fácil de razonar.',
+                        'Redukt funciona de extremo a extremo, desde el enlace y la vista previa editable ' +
+                        'hasta el plan, la lista de la compra y el modo cocina, como PWA instalable y ' +
+                        'mobile-first. En Android aparece en el menú de compartir, así que un reel se ' +
+                        'puede enviar directamente a la app. Una instancia autoalojada es privada por ' +
+                        'defecto: los registros están cerrados, y la extracción y el feed comunitario ' +
+                        'quedan detrás del inicio de sesión. Las pruebas con el test runner integrado de ' +
+                        'Node cubren el esquema de recetas, el scraper, la combinación de cantidades y la ' +
+                        'API, incluidas la propiedad, las valoraciones y las herramientas MCP. La ' +
+                        'extracción se limita deliberadamente a descripciones y datos estructurados de la ' +
+                        'página: un reel que nunca escribe su receta todavía hay que introducirlo a mano.',
                 },
                 {
                     heading: 'Conclusiones clave',
                     body:
-                        'Acotar a la escalera «primero la descripción» y dejar por escrito —en lugar de ' +
-                        'construir— los fallbacks de Whisper/headless mantuvo la v1 lista para entregar sin ' +
-                        'cerrar ninguna puerta. Mantener separados extract y save resultó ser la decisión de ' +
-                        'arquitectura clave: la base de datos solo contiene recetas confirmadas por una ' +
-                        'persona. La deduplicación con 409 a nivel de aplicación sobre la sourceUrl evitó un ' +
-                        'índice único y su riesgo de migración sobre los datos existentes, y el auto-reenvío ' +
-                        'async de Express 5 eliminó en silencio toda una clase de código repetitivo. El ' +
-                        'siguiente paso obvio es cambiar las cachés en memoria por Redis, ya marcado en el ' +
-                        'punto de llamada.',
+                        'Mantener separados extract y save resultó ser la decisión de arquitectura clave: ' +
+                        'la base de datos solo contiene recetas confirmadas por una persona. Dejar por ' +
+                        'escrito los fallbacks de Whisper y headless en lugar de construirlos mantuvo la ' +
+                        'primera versión lista para entregar, y JSON-LD abrió después las webs de recetas ' +
+                        'sin necesidad de navegador. La protección contra duplicados empezó solo con ' +
+                        'comprobaciones en la aplicación; cuando las peticiones simultáneas empezaron a ' +
+                        'importar, hubo que respaldarla con índices únicos. El reenvío async de Express 5 ' +
+                        'eliminó unos 16 bloques try/catch redundantes. El siguiente paso obvio es ' +
+                        'cambiar las cachés en memoria por Redis, ya marcado en el punto de llamada.',
                 },
             ],
         },
     },
-    ksoko: {
+    docket: {
         de: {
-            title: 'KSoKo – Sozialer Kompass',
-            summary:
-                'Ein niedrigschwelliger sozialer Kompass für Kassel: städtische Veranstaltungen, Aktivitäten und Beratungsangebote auf einer Karte und in filterbaren Listen, speicherbar in eine persönliche Bibliothek, die zugleich als Kalender dient. Drei unabhängige Datenpipelines (täglicher Scraper, Nominatim-Geocoding-Backfill, CSV-Partnerimport) speisen eine einheitliche Lese-API, dazu ein auch für Gäste nutzbarer Chatbot mit strukturellen Schutzmechanismen gegen halluzinierte Empfehlungen.',
-            sections: [
-                {
-                    heading: 'Situation',
-                    body: 'In Kassel und vergleichbaren Städten verteilt sich das Wissen über kostengünstige Familienangebote und soziale Beratungsstellen. Schuldnerberatung, Suchthilfe, Familienhilfe, Asylberatung, Ämter verteilt über Dutzende Einzelseiten, Amtsportale und PDFs. Gerade die Menschen, die diese Informationen am dringendsten brauchen, Familien und finanziell benachteiligte Haushalte, haben am wenigsten Zeit und institutionelles Wissen, um sie zusammenzusuchen. Es gab keine einzige, niedrigschwellige Oberfläche, die „was ist los” (Veranstaltungen, Aktivitäten) mit „wer hilft” (Beratungsangebote) verbindet, geschweige denn eine, die beides in einem persönlichen Kalender speicherbar macht.',
-                },
-                {
-                    heading: 'Aufgabe',
-                    body: 'Ziel war eine Webanwendung, startend mit Kassel als Pilotstadt, die Veranstaltungen und Beratungsangebote auf einer Karte und in filterbaren Listen zugänglich macht, das Speichern in eine persönliche Bibliothek und einen Kalender erlaubt und Anbieterdetails, wie Öffnungszeiten, Adresse, Telefon ohne Bezahlschranke oder Ticketing-Reibung liefert. Die Nicht-Ziele bestimmten die Aufgabe fast so sehr wie die Ziele selbst: kein „zweites Eventim” mit Kommerz-Fokus, keine kalt-bürokratische Oberfläche — die Anwendung musste warm und barrierearm wirken. Technisch bestand die Aufgabe darin, ein Datenmodell und eine Architektur zu entwerfen, die drei grundverschiedene Datenquellen — manuell angelegte Aktivitäten, ein gescrapter städtischer Veranstaltungskalender und partnerübermittelte Beratungsdaten — in einer konsistenten Lese-API zusammenführt, ohne Logik pro Inhaltstyp zu duplizieren.',
-                },
-                {
-                    heading: 'Umsetzung',
-                    body: 'Das System ist eine klassische Drei-Schichten-MERN-Architektur (Express 5, MongoDB/Mongoose 9, React 19 + TypeScript, Node.js), bei der eine Scraping-/Import-Pipeline als eigenständiger, asynchroner Datenproduzent neben der API steht statt als Teil des Request-Pfads. Der Client spricht ausschließlich mit der Express-API — nie direkt mit MongoDB, Cloudinary, S3 oder Gemini —, sodass Autorisierung, Validierung (Zod) und Rate-Limiting an genau einer Stelle durchgesetzt werden. Für das Datenmodell blieben die drei Inhaltstypen Activity, ScrapedEvent und Beratung bewusst eigenständige Mongoose-Modelle statt einer gemeinsamen Basis-Collection — sie teilen zu wenige Felder, um Vererbung zu rechtfertigen. Vereinheitlicht werden sie stattdessen an der API-Grenze: GET /events verschmilzt Activity und ScrapedEvent zu einer datumssortierten Liste, und ein einziges polymorphes Favorite-Modell (itemType + itemId über Mongoose refPath, Compound-Unique-Index) macht alle drei gleichermaßen merkbar — ein gemerktes Item mit Datum ist damit direkt der Kalendereintrag, ein separates Appointment-Modell blieb bewusst aus. Kategorien laufen als geprüfte Whitelist statt Fremdschlüssel, damit Filterung eine einfache $in-Query bleibt statt populate() in jedem Controller. Geodaten sind Pflichtfeld bei Activity und Beratung (GeoJSON Point mit 2dsphere-Index); bei ScrapedEvent, wo die Stadt nur einen Ortsnamen als Text liefert, wird die Koordinate asynchron per Nominatim nachgetragen. Authentifizierung nutzt einen kurzlebigen JWT-Access-Token (15 Minuten, nur im Speicher des Clients, nie in localStorage) zusammen mit einem rotierenden, httpOnly Refresh-Token-Cookie (7 Tage); jeder Refresh-Token gehört zu einer Familie, und die Wiederverwendung eines bereits rotierten Tokens widerruft die gesamte Familie sofort, der Standardschutz gegen einen gestohlenen, aber verzögert eingesetzten Refresh-Token. Passwörter werden mit bcrypt gehasht, Rollen (user/creator/admin) laufen über eine requireRole(...)-Middleware-Factory plus ein generisches isDocOwner(Model) für Owner-oder-Admin-Regeln; Beratungsstellen-Daten sind bewusst auf adminOnly-Schreibrechte beschränkt statt der laxeren creator-Rolle für Aktivitäten, weil eine falsche Angabe zu einer Schuldnerberatung ein anderes Risiko ist als ein falsches Event. Auf der Datenseite speisen drei unabhängige Pipelines dieselbe Lese-Oberfläche: ein täglicher Cron-Scraper gegen den städtischen Veranstaltungskalender mit idempotentem Upsert auf externalId, ein Geocoding-Backfill gegen Nominatim (aktuell rund 60 % der rund 3.180 gescrapten Orte automatisch aufgelöst), und ein CSV-Partnerimport mit eigenem Parser für Beratungsorganisationen. Ein Chatbot (POST /chat) hilft Nutzern, einen Bedarf in eigenen Worten zu formulieren, und ist bewusst auch für Gäste nutzbar, weil der Moment, in dem jemand um Hilfe bittet, oft genau der Moment ist, in dem er kein Konto anlegen will. Die Antwortstruktur macht Schutzmechanismen zu Pflichtfeldern statt zu optionalen Erweiterungen: jede Antwort trägt ein handoff (einen konkreten menschlichen nächsten Schritt), ein disclaimer ist bei Finanz-, Asyl- oder Gesundheitsthemen zwingend, und eine deterministische Keyword-Erkennung für Notfallnummern läuft vor jedem Modellaufruf — trifft sie, wird weder Datenbank noch Gemini befragt. Ein knownOnly()-Filter verwirft jede vom Modell zurückgegebene ID, die nicht wirklich existiert, was halluzinierte Empfehlungen strukturell ausschließt; fällt Gemini aus, übernimmt eine deterministische Keyword-Tabelle als Fallback. Spracheingabe liefert ein wortgetreues, unübersetztes Transkript zur Kontrolle vor dem Absenden — eine deutsche Übersetzung wäre genau das, was die Zielgruppe des Features nicht verifizieren könnte. Neue Konten landen in einem überspringbaren Onboarding-Wizard; preferencesSetAt wird auch beim Überspringen gesetzt, damit „bewusst nicht beantwortet” von „noch nie gefragt” unterscheidbar bleibt, und der Filterzustand lebt vollständig in der URL. Eine Sicherheitsdurchsicht deckte drei stille Fehler auf, die im Normalbetrieb nicht auffielen: eine falsch konfigurierte trust-proxy-Einstellung, die den IP-basierten Rate-Limiter hinter dem Reverse-Proxy für alle Nutzer in einen gemeinsamen Topf warf, nie aufgeräumte Temp-Dateien auf dem Fehlerpfad beim Datei-Upload, und clientseitige Fehlerbehandlung, die unterschiedliche API-Fehler zu einer nichtssagenden Meldung zusammenfasste. Die Anwendung läuft als Drei-Container-Docker-Compose-Stack (MongoDB ohne veröffentlichten Port, Client hinter nginx), automatisiert über GitHub Actions auf einem Self-Hosted-Runner bei jedem Push auf main.',
-                },
-                {
-                    heading: 'Ergebnis',
-                    body: 'Die Anwendung ist für den MVP-Umfang vollständig funktionsfähig und im produktiven Betrieb: Nutzer entdecken Aktivitäten, städtische Veranstaltungen und Beratungsangebote auf Karte und in nach Kategorie, Sprache, Zielgruppe und Preis gefilterten Listen, speichern sie in eine persönliche Bibliothek, die zugleich als Kalender dient, und Admin-kuratierte Beratungsstellen liefern Öffnungszeiten, bevorzugte Kontaktwege und herunterladbare Antragsdokumente über zeitlich begrenzte, presignte S3-Links. Der Chatbot bietet Gästen wie eingeloggten Nutzern einen konversationellen Einstieg per Text oder Stimme, mit strukturellen Schutzmechanismen gegen Falschempfehlungen und einer 90-Tage-Aufbewahrung des Verlaufs für eingeloggte Nutzer. Eine 80 Tests umfassende Suite auf Node.js’ eingebautem Testrunner deckt genau die Stellen ab, an denen eine stille Regression teuer wäre: Filterkomposition, Kategorie-Mapping, geschlossene Vokabulare, Chat-Guardrails, Import-/Scrape-Parsing und Kalendermathematik. Offen und bewusst nicht verborgen sind: Gemini läuft noch im kostenlosen Kontingent, was vor echten Nutzern wegen möglicher besonderer Kategorien personenbezogener Daten (Art. 9 DSGVO) auf ein bezahltes Tier umgestellt werden muss; die Datenschutzerklärung liegt als juristisch ungeprüfter Entwurf vor; Feedback-Einträge landen aktuell nur in der Datenbank ohne Zustellweg; und MongoDB läuft ohne Authentifizierung, was nur durch den nicht veröffentlichten Port und den nicht öffentlich erreichbaren Host vertretbar ist.',
-                },
-                {
-                    heading: 'Fazit & Lessons Learned',
-                    body: 'Node.js’ eingebauter Testrunner erwies sich für ein Projekt dieser Größe als ausreichend — kein zusätzliches Framework, keine zusätzliche Konfigurationsebene. Wiederkehrende Muster wie das native <dialog>-Element für Filter-Panel und Chat-Modal sparten eine eigene Modal-Bibliothek, und ein Theme-Switch ganz ohne React-Context (das DOM selbst als State, gesetzt per Inline-Script gegen Flash-of-Unstyled-Content) zeigte, dass nicht jeder globale Zustand einen Context braucht. Die größte Lektion kam aus der Sicherheitsdurchsicht: Die trust-proxy-Fehlkonfiguration lief lange unbemerkt mit, weil sie erst unter Mehrnutzer-Last sichtbar wird — ein Hinweis darauf, dass Rate-Limiting und ähnliche Infrastruktur-Middleware explizite Tests brauchen, nicht nur einen Blick auf den Code. Für wachsende Nutzerzahlen wäre der nächste Schritt, die Gemini-Anbindung auf ein kostenpflichtiges Kontingent mit echtem Kostendeckel umzustellen, ein zentrales Env-Validierungsmodul einzuführen, das fehlende S3- oder Gemini-Zugangsdaten beim Start statt beim ersten Upload meldet, und die Geocoding-Trefferquote durch bessere Fallback-Suchanfragen statt durch mehr Code zu verbessern.',
-                },
-            ],
-        },
-        es: {
-            title: 'KSoKo – Brújula Social',
-            summary:
-                'Una brújula social de bajo umbral para Kassel: eventos municipales, actividades y servicios de asesoramiento en un mapa y en listas filtrables, guardables en una biblioteca personal que funciona a la vez como calendario. Tres canalizaciones de datos independientes (scraper diario, relleno de geocodificación con Nominatim, importación CSV de socios) alimentan una única API de lectura, además de un chatbot utilizable también por invitados con salvaguardas estructurales contra recomendaciones alucinadas.',
-            sections: [
-                {
-                    heading: 'Situación',
-                    body: 'En Kassel y en ciudades comparables, el conocimiento sobre ofertas familiares asequibles y servicios sociales de asesoramiento está disperso. Asesoramiento de deudas, ayuda contra adicciones, apoyo familiar, asesoramiento en asilo, oficinas públicas: repartidos en decenas de páginas individuales, portales municipales y PDFs. Precisamente las personas que más urgentemente necesitan esta información, familias y hogares en desventaja económica, son las que menos tiempo y conocimiento institucional tienen para reunirla. No existía una única superficie de bajo umbral que conectara «qué está pasando» (eventos, actividades) con «quién ayuda» (servicios de asesoramiento), y mucho menos una que permitiera guardar ambos en un calendario personal.',
-                },
-                {
-                    heading: 'Tarea',
-                    body: 'El objetivo era una aplicación web, empezando por Kassel como ciudad piloto, que hiciera accesibles eventos y servicios de asesoramiento en un mapa y en listas filtrables, permitiera guardarlos en una biblioteca personal y un calendario, y ofreciera datos del proveedor como horarios de apertura, dirección y teléfono sin muro de pago ni fricción de ticketing. Los no-objetivos definieron la tarea casi tanto como los objetivos: nada de un «segundo Eventim» con enfoque comercial, ninguna interfaz fríamente burocrática — la aplicación tenía que resultar cálida y accesible. Técnicamente, la tarea consistía en diseñar un modelo de datos y una arquitectura que uniera tres fuentes de datos radicalmente distintas — actividades creadas manualmente, un calendario municipal de eventos obtenido por scraping y datos de asesoramiento aportados por socios — en una API de lectura consistente, sin duplicar lógica por tipo de contenido.',
-                },
-                {
-                    heading: 'Acción',
-                    body: 'El sistema es una arquitectura MERN clásica de tres capas (Express 5, MongoDB/Mongoose 9, React 19 + TypeScript, Node.js) en la que una canalización de scraping/importación funciona junto a la API como productor de datos independiente y asíncrono, en lugar de formar parte de la ruta de petición. El cliente habla exclusivamente con la API de Express — nunca directamente con MongoDB, Cloudinary, S3 o Gemini —, de modo que la autorización, la validación (Zod) y el rate limiting se aplican en un único punto. En el modelo de datos, los tres tipos de contenido Activity, ScrapedEvent y Beratung se mantuvieron deliberadamente como modelos Mongoose independientes en lugar de una colección base común: comparten demasiado pocos campos como para justificar la herencia. Se unifican en cambio en la frontera de la API: GET /events fusiona Activity y ScrapedEvent en una lista ordenada por fecha, y un único modelo polimórfico Favorite (itemType + itemId mediante refPath de Mongoose, índice único compuesto) hace los tres igualmente guardables — un elemento guardado con fecha es así directamente la entrada de calendario, y un modelo Appointment separado se omitió a propósito. Las categorías funcionan como una lista blanca validada en lugar de claves foráneas, para que el filtrado siga siendo una simple consulta $in en vez de un populate() en cada controlador. Los geodatos son campo obligatorio en Activity y Beratung (GeoJSON Point con índice 2dsphere); en ScrapedEvent, donde la ciudad solo entrega el nombre del lugar como texto, la coordenada se completa de forma asíncrona mediante Nominatim. La autenticación usa un token de acceso JWT de vida corta (15 minutos, solo en memoria del cliente, nunca en localStorage) junto con una cookie httpOnly de refresh token rotatoria (7 días); cada refresh token pertenece a una familia, y reutilizar un token ya rotado revoca de inmediato toda la familia, la protección estándar contra un refresh token robado pero usado con retraso. Las contraseñas se cifran con bcrypt, los roles (user/creator/admin) pasan por una factoría de middleware requireRole(...) más un isDocOwner(Model) genérico para reglas de propietario-o-admin; los datos de los servicios de asesoramiento están deliberadamente restringidos a escritura adminOnly en lugar del rol creator más laxo usado para las actividades, porque un dato erróneo sobre un servicio de asesoramiento de deudas conlleva un riesgo distinto al de un evento erróneo. En el lado de los datos, tres canalizaciones independientes alimentan la misma superficie de lectura: un scraper cron diario contra el calendario municipal de eventos con upsert idempotente sobre externalId, un relleno de geocodificación contra Nominatim (actualmente alrededor del 60 % de los cerca de 3.180 lugares obtenidos por scraping se resuelven automáticamente) y una importación CSV de socios con su propio parser para organizaciones de asesoramiento. Un chatbot (POST /chat) ayuda a los usuarios a formular una necesidad con sus propias palabras y es deliberadamente utilizable también por invitados, porque el momento en que alguien pide ayuda suele ser exactamente el momento en que no quiere crear una cuenta. La estructura de respuesta convierte las salvaguardas en campos obligatorios en lugar de extensiones opcionales: cada respuesta lleva un handoff (un siguiente paso humano concreto), un disclaimer es obligatorio en temas financieros, de asilo o de salud, y una detección determinista de palabras clave para números de emergencia se ejecuta antes de cada llamada al modelo — si coincide, no se consulta ni la base de datos ni Gemini. Un filtro knownOnly() descarta cualquier ID devuelta por el modelo que no exista realmente, lo que excluye estructuralmente las recomendaciones alucinadas; si Gemini falla, una tabla determinista de palabras clave actúa como respaldo. La entrada por voz devuelve una transcripción literal y sin traducir para revisarla antes de enviarla — una traducción al alemán sería exactamente lo que el público objetivo de la función no podría verificar. Las cuentas nuevas aterrizan en un asistente de onboarding omitible; preferencesSetAt se fija también al omitirlo, para que «deliberadamente sin responder» siga siendo distinguible de «nunca preguntado», y el estado de los filtros vive por completo en la URL. Una revisión de seguridad destapó tres fallos silenciosos que no se notaban en funcionamiento normal: una configuración errónea de trust proxy que metía a todos los usuarios en un mismo saco para el rate limiter basado en IP detrás del proxy inverso, archivos temporales nunca limpiados en la ruta de error durante la subida de archivos, y un manejo de errores en cliente que reducía distintos errores de API a un único mensaje sin significado. La aplicación funciona como un stack Docker Compose de tres contenedores (MongoDB sin puerto publicado, cliente detrás de nginx), automatizado con GitHub Actions en un runner autoalojado en cada push a main.',
-                },
-                {
-                    heading: 'Resultado',
-                    body: 'La aplicación es plenamente funcional para el alcance del MVP y está en funcionamiento productivo: los usuarios descubren actividades, eventos municipales y servicios de asesoramiento en el mapa y en listas filtradas por categoría, idioma, público objetivo y precio, los guardan en una biblioteca personal que sirve a la vez de calendario, y los servicios de asesoramiento curados por administradores ofrecen horarios de apertura, vías de contacto preferidas y documentos de solicitud descargables mediante enlaces S3 prefirmados de duración limitada. El chatbot ofrece tanto a invitados como a usuarios registrados un punto de entrada conversacional por texto o voz, con salvaguardas estructurales contra recomendaciones erróneas y una retención del historial de 90 días para usuarios registrados. Una suite de 80 tests sobre el ejecutor de pruebas integrado de Node.js cubre exactamente los puntos donde una regresión silenciosa sería cara: composición de filtros, mapeo de categorías, vocabularios cerrados, guardrails del chat, parsing de importación/scraping y matemática de calendario. Abierto y deliberadamente no ocultado: Gemini todavía funciona en el nivel gratuito, lo que debe cambiarse a un nivel de pago antes de tener usuarios reales por las posibles categorías especiales de datos personales (art. 9 RGPD); la política de privacidad existe como borrador sin revisión jurídica; las entradas de feedback actualmente solo llegan a la base de datos sin vía de entrega; y MongoDB funciona sin autenticación, algo solo defendible porque el puerto no está publicado y el host no es accesible públicamente.',
-                },
-                {
-                    heading: 'Conclusiones clave',
-                    body: 'El ejecutor de pruebas integrado de Node.js resultó suficiente para un proyecto de este tamaño: ningún framework adicional, ninguna capa de configuración adicional. Patrones recurrentes como el elemento nativo <dialog> para el panel de filtros y el modal del chat ahorraron una librería de modales propia, y un cambio de tema sin ningún contexto de React (el propio DOM como estado, fijado mediante un script inline contra el flash of unstyled content) mostró que no todo estado global necesita un contexto. La mayor lección vino de la revisión de seguridad: la configuración errónea de trust proxy pasó desapercibida durante mucho tiempo porque solo se hace visible bajo carga multiusuario — una señal de que el rate limiting y middleware de infraestructura similar necesitan tests explícitos, no solo una mirada al código. Para un número creciente de usuarios, los siguientes pasos serían pasar la integración de Gemini a una cuota de pago con un tope de coste real, introducir un módulo central de validación de entorno que informe de credenciales de S3 o Gemini ausentes al arrancar en lugar de en la primera subida, y mejorar la tasa de acierto de la geocodificación mediante mejores consultas de respaldo en vez de mediante más código.',
-                },
-            ],
-        },
-    },
-    amplify: {
-        de: {
-            title: 'Amplify – Gemeinsame Projektboards',
+            title: 'Docket – Gemeinsame Projektboards',
             summary:
                 'Ein gemeinsames Projektboard für ein kleines Team: Aufgaben, Archiv, Dateien und Einladungen an einem Ort, den Menschen und Agenten (Cursor, Claude, ChatGPT) gleichermaßen lesen und schreiben. Die Mitgliedschaft bleibt die Grenze — ein Agent handelt als der angemeldete Nutzer und sieht nur dessen Projekte.',
             sections: [
@@ -607,11 +578,11 @@ export const caseStudyTranslations: Record<
                 },
                 {
                     heading: 'Umsetzung',
-                    body: 'Die Anwendung ist eine Next.js-16-App (App Router, React 19, TypeScript, Tailwind v4) mit Postgres über den Treiber postgres auf Supabase, ohne ORM, mit Zod an den Schreibgrenzen und Auth.js-Credentials, deren Passwörter mit bcrypt gehasht werden. Schreibzugriffe auf Aufgaben laufen über ein einziges Modul, task-writes: eine Transaktion prüft zuerst project_members und legt erst dann an oder ändert. Server Actions der Oberfläche und die sechs MCP-Tools (applify_list_projects, applify_list_tasks, applify_create_task, applify_create_subtask, applify_update_task, applify_update_subtask) rufen dasselbe Modul, sodass ein vom Agenten angelegter Task dieselben Regeln durchläuft wie einer aus dem Formular. Die Agent-Authentifizierung hat bewusst einen einzigen Prüfer. Ein Bearer-Key mit dem Präfix apl_ wird als SHA-256-Hash gespeichert, dem Nutzer nur einmal angezeigt und auf zehn Schlüssel pro Konto begrenzt. Claude und ChatGPT kommen über OAuth mit Authorization Code und PKCE S256; als Client sind nur claude.ai und chatgpt.com zugelassen, der Authorization-Code wird beim Tausch gelöscht, und der Access-Token ist selbst eine Zeile in api_keys. Dadurch lernt der MCP-Handler keinen zweiten Auth-Pfad. Einladungslinks speichern nur den Hash des Tokens, mit Ablauf und Widerruf. Dateien liegen in einem privaten R2-Bucket; der Upload läuft über eine zeitlich begrenzte presigned PUT-URL, die Zeile bleibt pending, bis Größe und Typ des Objekts bestätigt sind, bei 50 MB und einer Allowlist der Dateitypen. Das Archiv ist ein Status und keine zweite Tabelle: das Board zeigt nur Offen, In Arbeit und Erledigt, die Summary-Route zählt archivierte Aufgaben weiter, damit erledigte Geschichte beim Verlassen des Boards nicht verschwindet. Eine optionale Gemini-Nacherzählung formuliert ausschließlich diese deterministische Summary um und läuft nur, wenn ein Schlüssel gesetzt ist. Ausgeliefert wird die App als Docker-Compose-Stack über GitHub Actions auf einem Self-Hosted-Runner bei jedem Push auf main. Der App-Container bindet nur 127.0.0.1:3000; ein Tailscale-Sidecar stellt sie per Funnel auf Port 443 bereit, weil 443 auf dem Host bereits von einer anderen Anwendung belegt ist und Connectoren einen anderen Port nicht erreichen.',
+                    body: 'Die Anwendung ist eine Next.js-16-App (App Router, React 19, TypeScript, Tailwind v4) mit Postgres über den Treiber postgres auf Supabase, ohne ORM, mit Zod an den Schreibgrenzen und Auth.js-Credentials, deren Passwörter mit bcrypt gehasht werden. Schreibzugriffe auf Aufgaben laufen über ein einziges Modul, task-writes: eine Transaktion prüft zuerst project_members und legt erst dann an oder ändert. Server Actions der Oberfläche und die sechs MCP-Tools (docket_list_projects, docket_list_tasks, docket_create_task, docket_create_subtask, docket_update_task, docket_update_subtask) rufen dasselbe Modul, sodass ein vom Agenten angelegter Task dieselben Regeln durchläuft wie einer aus dem Formular. Die Agent-Authentifizierung hat bewusst einen einzigen Prüfer. Ein Bearer-Key mit dem Präfix dkt_ wird als SHA-256-Hash gespeichert, dem Nutzer nur einmal angezeigt und auf zehn Schlüssel pro Konto begrenzt. Claude und ChatGPT kommen über OAuth mit Authorization Code und PKCE S256; als Client sind nur claude.ai und chatgpt.com zugelassen, der Authorization-Code wird beim Tausch gelöscht, und der Access-Token ist selbst eine Zeile in api_keys. Dadurch lernt der MCP-Handler keinen zweiten Auth-Pfad. Einladungslinks speichern nur den Hash des Tokens, mit Ablauf und Widerruf. Dateien liegen in einem privaten R2-Bucket; der Upload läuft über eine zeitlich begrenzte presigned PUT-URL, die Zeile bleibt pending, bis Größe und Typ des Objekts bestätigt sind, bei 50 MB und einer Allowlist der Dateitypen. Das Archiv ist ein Status und keine zweite Tabelle: das Board zeigt nur Offen, In Arbeit und Erledigt, die Summary-Route zählt archivierte Aufgaben weiter, damit erledigte Geschichte beim Verlassen des Boards nicht verschwindet. Eine optionale Gemini-Nacherzählung formuliert ausschließlich diese deterministische Summary um und läuft nur, wenn ein Schlüssel gesetzt ist. Login und Registrierung sind durch Rate-Limits geschützt. Ausgeliefert wird die App als Docker-Compose-Stack: GitHub Actions baut das Image bei jedem Push auf main, der Server holt es sich per Cron, sodass kein Self-Hosted-Runner Code aus einem öffentlichen Repository ausführt. Der App-Container bindet nur 127.0.0.1:3000; ein Tailscale-Sidecar stellt sie per Funnel auf Port 443 bereit, weil 443 auf dem Host bereits von einer anderen Anwendung belegt ist und Connectoren einen anderen Port nicht erreichen.',
                 },
                 {
                     heading: 'Ergebnis',
-                    body: 'Die Anwendung ist für diesen Umfang funktionsfähig und im Betrieb: angemeldete Mitglieder sehen ihre Boards, durchsuchen Titel und Beschreibung der eigenen Projekte, laden Leute per Link ein, entfernen Mitglieder, wobei deren Zuweisungen gelöst werden und der letzte Owner stehen bleibt, legen Aufgaben mit Priorität, Fälligkeit und Checkliste an, schieben Erledigtes ins Archiv und hängen Dateien an ein Projekt oder eine Aufgabe. Dieselbe Person kann einen Agenten unter ihrem Konto verbinden; der Agent listet und schreibt nur dort, wo sie Mitglied ist. Offen und bewusst nicht verborgen sind: es gibt keine automatisierte Testsuite; das Schema wird von Hand im Supabase-SQL-Editor angewandt und nicht vom Container; die App-Rolle umgeht Row Level Security, RLS ist dennoch an und ohne Policies für anon, damit ein geleakter Anon-Key die Tabellen einschließlich Passwort-Hashes und Einladungs-Tokens nicht liest; OAuth-Access-Tokens gelten sieben Tage; ein Gemini-Briefing schickt Aufgabentext an Google und läuft nur mit gesetztem GEMINI_API_KEY.',
+                    body: 'Die Anwendung ist für diesen Umfang funktionsfähig und im Betrieb: angemeldete Mitglieder sehen ihre Boards, durchsuchen Titel und Beschreibung der eigenen Projekte, laden Leute per Link ein, entfernen Mitglieder, wobei deren Zuweisungen gelöst werden und der letzte Owner stehen bleibt, legen Aufgaben mit Priorität, Fälligkeit und Checkliste an, schieben Erledigtes ins Archiv und hängen Dateien, in Ordnern sortiert, an ein Projekt oder eine Aufgabe. Ein Kalender zeigt Fälligkeiten über alle Boards, Benachrichtigungen in der App melden Einladungen und Zuweisungen, und ein Owner kann ein Projekt übergeben. Dieselbe Person kann einen Agenten unter ihrem Konto verbinden; der Agent listet und schreibt nur dort, wo sie Mitglied ist. Offen und bewusst nicht verborgen sind: automatisierte Tests hat nur das Rate-Limit; das Schema wird von Hand im Supabase-SQL-Editor angewandt und nicht vom Container; die App-Rolle umgeht Row Level Security, RLS ist dennoch an und ohne Policies für anon, damit ein geleakter Anon-Key die Tabellen einschließlich Passwort-Hashes und Einladungs-Tokens nicht liest; OAuth-Access-Tokens gelten sieben Tage; ein Gemini-Briefing schickt Aufgabentext an Google und läuft nur mit gesetztem GEMINI_API_KEY.',
                 },
                 {
                     heading: 'Fazit & Lessons Learned',
